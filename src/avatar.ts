@@ -1,8 +1,8 @@
-import { Group, Mesh, MeshStandardMaterial } from 'three'
+import { Group, Matrix4, Mesh, MeshStandardMaterial } from 'three'
 import { makeArm, makeBody, makeLeg } from './avatar/body.ts'
 import { makeEye, makeHead } from './avatar/head.ts'
 import { sides } from './avatar/parts.ts'
-import { type Look } from './avatar/wardrobe.ts'
+import { tall, type Look } from './avatar/wardrobe.ts'
 
 export { defaultLook, helperLooks, wardrobe, type Item, type Look } from './avatar/wardrobe.ts'
 
@@ -12,28 +12,52 @@ export type Pose = 'idle' | 'run' | 'jump' | 'wave' | 'win' | 'fly'
 export function createAvatar(look: Look) {
   const root = new Group()
   const torso = new Group()
+  const child = tall(look)
+  const legHeight = child ? 1.84 : 1
+  const bodyHeight = child ? 1.18 : 1
+  const bodyWidth = child ? 0.74 : 1
+  const hip = legHeight * 0.491
   const matte = new MeshStandardMaterial({ vertexColors: true, roughness: 0.68 })
   const gloss = new MeshStandardMaterial({ vertexColors: true, roughness: 0.36 })
   const head = makeHead(look).mesh(matte, [0, 1.113, 0])
-  const eyes = sides.map(side => {
-    const eye = makeEye().mesh(gloss)
-    eye.position.set(side * 0.217, 1.556 - 1.113, 0.642)
-    eye.rotation.y = side * 0.207
+  if (child) {
+    head.position.y = head.position.y * bodyHeight - (look.outfit === 7 ? 0.034 : 0)
+    head.scale.set(0.665, 0.705, 0.664)
+  }
+  const eyes = sides.map((side) => {
+    const eye = makeEye(look, side).mesh(gloss)
+    const openFace = look.hair >= 7 && ![0, 3, 4].includes(look.hat)
+    eye.position.set(
+      side * 0.217,
+      (child ? 1.557 : 1.556) - 1.113,
+      child ? (openFace ? 0.615 : 0.627) : 0.642,
+    )
+    eye.rotation.y = side * (openFace ? 0.313 : 0.207)
+    if (child) {
+      eye.scale.set(0.9, 1, 0.48)
+      if (openFace) eye.rotation.x = -0.07
+    }
     head.add(eye)
     return eye
   })
-  const armPart = makeArm(look)
-  const arms = sides.map(side => {
-    const arm = armPart.mesh(matte)
-    arm.position.set(side * 0.311, 0.894, 0)
+  const arms = sides.map((side) => {
+    const arm = makeArm(look, side).mesh(matte)
+    arm.position.set(side * 0.311 * bodyWidth, 0.894 * bodyHeight, 0)
+    arm.scale.set(bodyWidth, bodyHeight, bodyWidth)
     return arm
   })
-  const legs = sides.map(side => {
+  const legs = sides.map((side) => {
     const leg = makeLeg(look, side).mesh(matte)
-    leg.position.set(side * 0.17, 0.491, 0)
+    leg.position.set(side * (child ? 0.119 : 0.17), hip, 0)
+    // Widen the stance toward the shoes without pulling the shorts out
+    // from under the shirt at the hip or tilting the soles off the ground.
+    if (child) leg.geometry.applyMatrix4(new Matrix4().makeShear(0, 0, -side * 0.074, 0, 0, 0))
+    leg.scale.set(bodyWidth, legHeight, bodyWidth)
     return leg
   })
-  torso.add(head, makeBody(look).mesh(matte), ...arms)
+  const body = makeBody(look).mesh(matte)
+  body.scale.set(bodyWidth, bodyHeight, bodyWidth)
+  torso.add(head, body, ...arms)
   root.add(torso, ...legs)
 
   let previousTime = -Infinity
@@ -50,9 +74,9 @@ export function createAvatar(look: Look) {
     const blend = dt > 0 && dt < 0.25 ? 1 - Math.exp(-dt * 17) : 1
     previousTime = seconds
     const hop = win ? 0.22 * Math.abs(Math.sin(5.4 * seconds)) : 0
-    const blink = Math.abs((seconds + 0.85) % 3.87 - 2.6)
+    const blink = Math.abs(((seconds + 0.85) % 3.87) - 2.6)
     for (const eye of eyes) eye.scale.y = Math.max(0.055, Math.min(1, blink / 0.084))
-    torso.position.y = hop + (run ? 0.053 * swing ** 2 : sway * 0.012)
+    torso.position.y = hip - 0.491 * bodyHeight + hop + (run ? 0.053 * swing ** 2 : sway * 0.012)
     torso.rotation.x = run ? 0.108 : pose === 'fly' ? 0.16 : 0
     torso.rotation.y = run ? swing * 0.117 : 0.04 * sway
     head.rotation.x = run ? -0.088 : -0.024 + 0.016 * Math.cos(3.3 * seconds)
@@ -65,23 +89,25 @@ export function createAvatar(look: Look) {
       const target = win || (wave && s === 1) ? 1 : 0
       lifted[i] += (target - lifted[i]!) * blend
       const raised = lifted[i]!
-      const rest = air ? 1.525 + 0.09 * sway : 0.417 + sway * 0.052
-      const lift = rest + (2.17 + 0.245 * Math.sin(9.2 * seconds) - rest) * raised
+      const rest = air ? 1.525 + 0.09 * sway : (child ? 0.355 : 0.417) + sway * 0.052
+      const lift = rest + ((child ? 2.325 : 2.17) + 0.245 * Math.sin(9.2 * seconds) - rest) * raised
       arm.rotation.set(run ? s * swing * 0.924 : -0.137 + 0.563 * raised, 0, s * lift)
-      leg.rotation.x = run ? -s * swing * 0.767 : air ? s * 0.525 : 0
+      const skirt = look.outfit === 6
+      leg.rotation.x = run ? -s * swing * (skirt ? 0.47 : 0.767) : air ? s * (skirt ? 0.396 : 0.525) : 0
       leg.rotation.y = s * 0.123
       // Roll over the broad heel or toe as the foot lands. These offsets
       // mirror the two lowest sole rings in makeLeg.
-      const c = Math.cos(leg.rotation.x), z = Math.sin(leg.rotation.x)
-      const heel = 0.491 * c + 0.057 * z + 0.183 * Math.abs(z)
-      const toe = 0.475 * c + 0.057 * z + 0.217 * Math.abs(z)
-      leg.position.y = hop + Math.max(heel, toe, 0.491 + (run ? Math.max(0, -s * swing) * 0.066 : 0))
+      const c = Math.cos(leg.rotation.x),
+        z = Math.sin(leg.rotation.x)
+      const heel = hip * c + bodyWidth * (0.057 * z + 0.183 * Math.abs(z))
+      const toe = (hip - 0.016) * c + bodyWidth * (0.057 * z + 0.217 * Math.abs(z))
+      leg.position.y = hop + Math.max(heel, toe, hip + (run ? Math.max(0, -s * swing) * 0.066 : 0))
     }
   }
 
   function dispose() {
     root.removeFromParent()
-    root.traverse(child => {
+    root.traverse((child) => {
       if (child instanceof Mesh) child.geometry.dispose()
     })
     matte.dispose()

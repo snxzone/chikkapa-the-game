@@ -1,10 +1,22 @@
 // All audio is generated locally. Keys are semitones from D4. Each row is
 // a bar of eighth notes, with '-' giving the previous note room to breathe.
 const tune = [
-  '3-5-6-53', '2--1----', '0-2-3--1', '2-------',
-  '3-56--53', '2--35---', '3-2-1--2', '0-------',
-  '5--65-3-', '2---1-0-', '1-235--3', '2-------',
-  '0-1-2--3', '5---3-2-', '1--320-1', '0-------',
+  '3-5-6-53',
+  '2--1----',
+  '0-2-3--1',
+  '2-------',
+  '3-56--53',
+  '2--35---',
+  '3-2-1--2',
+  '0-------',
+  '5--65-3-',
+  '2---1-0-',
+  '1-235--3',
+  '2-------',
+  '0-1-2--3',
+  '5---3-2-',
+  '1--320-1',
+  '0-------',
 ]
 const scale = [0, 2, 4, 7, 9, 12, 14]
 const bass = [-12, -12, -17, -12, -15, -17, -17, -12, -15, -17, -10, -12, -12, -15, -17, -12]
@@ -25,8 +37,16 @@ function mixer(ctx: AudioContext) {
   let timer: number | undefined
   let lastTap = -1
 
-  function tone(bus: GainNode, time: number, hz: number, length: number, volume: number,
-    end = hz, shape: OscillatorType = 'sine', attack = 0.007) {
+  function tone(
+    bus: GainNode,
+    time: number,
+    hz: number,
+    length: number,
+    volume: number,
+    end = hz,
+    shape: OscillatorType = 'sine',
+    attack = 0.007,
+  ) {
     const source = ctx.createOscillator()
     source.type = shape
     source.frequency.setValueAtTime(hz, time)
@@ -133,8 +153,8 @@ function mixer(ctx: AudioContext) {
     play(cue: Cue) {
       if (muted || document.hidden) return
       const now = ctx.currentTime
-      const chime = (keys: number[], spacing: number) => keys.forEach((key, i) =>
-        mallet(master, now + i * spacing, key, 0.14))
+      const chime = (keys: number[], spacing: number) =>
+        keys.forEach((key, i) => mallet(master, now + i * spacing, key, 0.14))
       switch (cue) {
         case 'tap':
           if (now - lastTap > 0.04) tone(master, now, 520, 0.085, 0.09, 730)
@@ -146,10 +166,18 @@ function mixer(ctx: AudioContext) {
         case 'oops':
           tone(master, now, 234, 0.4, 0.12, 146)
           break
-        case 'star': chime([12, 19], 0.079); break
-        case 'dress': chime([7, 14], 0.056); break
-        case 'ring': chime([4, 7, 12], 0.06); break
-        case 'go': chime([0, 7, 12], 0.11); break
+        case 'star':
+          chime([12, 19], 0.079)
+          break
+        case 'dress':
+          chime([7, 14], 0.056)
+          break
+        case 'ring':
+          chime([4, 7, 12], 0.06)
+          break
+        case 'go':
+          chime([0, 7, 12], 0.11)
+          break
         case 'summon':
           duck(0.65)
           chime([0, 4, 7, 12, 16, 19], 0.077)
@@ -196,6 +224,10 @@ export const audio = {
     mode = next
     session?.set(mode, muted)
   },
-  play(cue: Cue) { session?.play(cue) },
-  note(index: number) { session?.note(index) },
+  play(cue: Cue) {
+    session?.play(cue)
+  },
+  note(index: number) {
+    session?.note(index)
+  },
 }

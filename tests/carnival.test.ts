@@ -6,7 +6,7 @@ import { Round, STEP, phrases, song, stars, type Cue, type Helper } from '../src
 // pointer. A time limit turns a stuck destination into a useful failure.
 function game(index: number, helper: Helper = 'papa') {
   const cues: Cue[] = []
-  const round = new Round(index, helper, cue => cues.push(cue))
+  const round = new Round(index, helper, (cue) => cues.push(cue))
   return { round, cues }
 }
 
@@ -65,8 +65,8 @@ test('tapping every star runs the course, leaps for high stars and freezes the f
     until(round, () => round.taken[i], `star ${i}`)
   }
   assert.ok(round.finished)
-  assert.equal(cues.filter(c => c === 'star').length, stars.length)
-  assert.equal(cues.filter(c => c === 'jump').length, stars.filter(s => s[2]).length)
+  assert.equal(cues.filter((c) => c === 'star').length, stars.length)
+  assert.equal(cues.filter((c) => c === 'jump').length, stars.filter((s) => s[2]).length)
   assert.equal(round.score, 200)
   const final = round.snapshot()
   const clock = round.clock
@@ -213,4 +213,16 @@ test('each course can be completed hands-free by re-summoning Nani when ready', 
     }
     assert.ok(round.finished, `Nani could not finish ${round.description.title}`)
   }
+})
+
+test('off-centre successes keep the bow but precise flying scores higher', () => {
+  const { round } = game(2)
+  while (!round.finished && round.time < 22) {
+    round.flightTarget = round.hoop(round.passed).y + 0.63
+    round.step()
+  }
+  assert.ok(round.finished)
+  assert.equal(round.misses, 0)
+  assert.equal(round.offCentre, 7)
+  assert.equal(round.score, 186)
 })

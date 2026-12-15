@@ -44,7 +44,8 @@ type Snapshot = Seat & { phase: Phase; round: number }
 const inRange = (v: unknown, min: number, max: number): v is number =>
   typeof v === 'number' && v >= min && v <= max
 const count = (v: unknown, max: number): v is number => inRange(v, 0, max) && Number.isInteger(v)
-const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const record = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === 'object' && !Array.isArray(v)
 
 function readLook(raw: unknown) {
   if (!record(raw)) return
@@ -53,6 +54,10 @@ function readLook(raw: unknown) {
     const value = raw[key]
     if (!count(value, 31)) return
     look[key] = value
+  }
+  if (raw.hero !== undefined) {
+    if (!count(raw.hero, 31)) return
+    return { ...look, hero: raw.hero }
   }
   return look
 }
@@ -68,7 +73,7 @@ export class KiteRoom extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
-    const saved = ctx.getWebSockets().map(ws => ({ ws, seat: ws.deserializeAttachment() as Snapshot }))
+    const saved = ctx.getWebSockets().map((ws) => ({ ws, seat: ws.deserializeAttachment() as Snapshot }))
     for (const { ws, seat } of saved.sort((a, b) => a.seat.order - b.seat.order)) {
       this.phase = seat.phase
       this.round = seat.round
@@ -81,15 +86,19 @@ export class KiteRoom extends DurableObject<Env> {
     const current = [...this.seats.values()]
     if (!current.length && !create) return reject(404)
     if (current.length && (create || this.phase !== 'lobby')) return reject(409)
-    const id = [1, 2, 3, 4].find(id => current.every(s => s.player.id !== id))
+    const id = [1, 2, 3, 4].find((id) => current.every((s) => s.player.id !== id))
     if (!id) return reject(409)
 
     const { 0: client, 1: ws } = new WebSocketPair()
     const now = Date.now()
     const seat: Seat = {
       player: { id, look: baseLook, ready: false, score: null, total: 0 },
-      order: (current.at(-1)?.order ?? 0) + 1, joined: now, active: now,
-      window: now, packets: 0, nextMove: 0,
+      order: (current.at(-1)?.order ?? 0) + 1,
+      joined: now,
+      active: now,
+      window: now,
+      packets: 0,
+      nextMove: 0,
     }
     this.ctx.acceptWebSocket(ws)
     this.seats.set(ws, seat)
@@ -112,7 +121,11 @@ export class KiteRoom extends DurableObject<Env> {
     }
 
     let msg: unknown
-    try { msg = JSON.parse(data) } catch { return this.drop(ws, 1007) }
+    try {
+      msg = JSON.parse(data)
+    } catch {
+      return this.drop(ws, 1007)
+    }
     if (!record(msg)) return
     const p = seat.player
     const host = this.seats.keys().next().value === ws
@@ -138,9 +151,17 @@ export class KiteRoom extends DurableObject<Env> {
       case 'move': {
         const { x, y, z, yaw, n } = msg
         // The flight course is centred on the horizon, so y can be negative.
-        if (this.phase !== 'play' || p.score !== null || !count(n, 10) ||
-            !inRange(x, -10, 10) || !inRange(y, this.round === 2 ? -4 : 0, 10) || !inRange(z, -10, 10) ||
-            !inRange(yaw, -8, 8) || now < seat.nextMove - 100) return
+        if (
+          this.phase !== 'play' ||
+          p.score !== null ||
+          !count(n, 10) ||
+          !inRange(x, -10, 10) ||
+          !inRange(y, this.round === 2 ? -4 : 0, 10) ||
+          !inRange(z, -10, 10) ||
+          !inRange(yaw, -8, 8) ||
+          now < seat.nextMove - 100
+        )
+          return
         // 10 Hz with one extra packet of slack for uneven network delivery.
         seat.nextMove = Math.max(now, seat.nextMove) + 100
         seat.active = now
@@ -153,7 +174,8 @@ export class KiteRoom extends DurableObject<Env> {
         p.score = msg.score
         p.total += msg.score
         break
-      default: return
+      default:
+        return
     }
     seat.active = now
     this.publish()
@@ -176,15 +198,15 @@ export class KiteRoom extends DurableObject<Env> {
   }
 
   private publish() {
-    const players = [...this.seats.values()].map(s => s.player)
+    const players = [...this.seats.values()].map((s) => s.player)
     if (!players.length) {
       this.begin(-1)
       this.ctx.waitUntil(this.ctx.storage.deleteAlarm())
       return
     }
     // Evaluate both barriers after a departure, even if the host left.
-    if (this.phase === 'story' && players.every(p => p.ready)) this.phase = 'play'
-    if (this.phase === 'play' && players.every(p => p.score !== null)) this.phase = 'results'
+    if (this.phase === 'story' && players.every((p) => p.ready)) this.phase = 'play'
+    if (this.phase === 'play' && players.every((p) => p.score !== null)) this.phase = 'results'
     for (const [ws, seat] of this.seats) this.save(ws, seat)
     this.broadcast({ t: 'room', host: players[0].id, players, round: this.round, phase: this.phase })
   }
@@ -194,7 +216,11 @@ export class KiteRoom extends DurableObject<Env> {
     const failed: WebSocket[] = []
     for (const ws of this.seats.keys()) {
       if (ws === except) continue
-      try { ws.send(data) } catch { failed.push(ws) }
+      try {
+        ws.send(data)
+      } catch {
+        failed.push(ws)
+      }
     }
     for (const ws of failed) this.drop(ws, 1011)
   }
@@ -209,12 +235,15 @@ export class KiteRoom extends DurableObject<Env> {
     this.drop(ws, code === 1006 ? code : undefined)
   }
 
-  webSocketError(ws: WebSocket) { this.drop(ws, 1011) }
+  webSocketError(ws: WebSocket) {
+    this.drop(ws, 1011)
+  }
 
   async alarm() {
     for (const [ws, seat] of this.seats) {
       if (expires(seat) <= Date.now()) this.drop(ws, 1001)
     }
-    if (this.seats.size) await this.ctx.storage.setAlarm(Math.min(...[...this.seats.values()].map(expires)))
+    if (this.seats.size)
+      await this.ctx.storage.setAlarm(Math.min(...[...this.seats.values()].map(expires)))
   }
 }

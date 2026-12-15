@@ -1,8 +1,36 @@
 # Working on Chikkapa
 
-- Work in this repository. Keep the origin private under snxzone/chikkapa-the-game. Check the owner and visibility with GitHub before pushing. Inspect the diff, explicitly stage intended files, commit completed work and push to the same branch. Verify the remote SHA. Never force push or overwrite user work.
-- Keep all source photos, likenesses, keys and personal data out of Git and out of public assets. Use fictional avatars and anonymous local profiles. Nothing should contact a service during play.
-- Use Node 24 and npm. Keep the lockfile. Run npm test, npm run build and npm run test:browser for gameplay changes. Check phone and desktop layouts. A browser test needs local Chrome or Playwright Chromium.
-- Keep simulation independent of the DOM and renderer. Make additions data driven and preserve saved slot indices. Use explicit units and a bounded fixed time step.
-- Keep the first island free. No ads, purchases, random paid rewards, accounts or telemetry. New content must be original or licensed for redistribution.
-- Update README.md, this file and docs/DESIGN.md when controls, gameplay or extension points change. Report actual device coverage and size measurements. Keep release builds private unless the owner explicitly requests public distribution.
+## Scope and privacy
+
+- The owner wants a recoverable private GitHub backup of completed work. Work in this checkout and preserve unrelated edits. The intended remote is **snxzone/chikkapa-the-game**, a personal **private** GitHub repository. Never move it into a work organization or change visibility.
+- The current playtest is local. The owner deferred hosted multiplayer. Do not deploy a Worker, open a tunnel, send invitations, publish a site or enable payments without a later request. A private GitHub release is how this project distributes tested builds.
+- Keep original reference sheets, photos, secrets and personal details out of Git, public assets, fixtures and the bundle. Do not commit Downloads paths or use real children’s names in presets. Current character models are private 3D interpretations of supplied art. The helpers are fictional.
+- Solo should make no network requests. Multiplayer uses the origin's room socket only. Preserve anonymous seats, code-only joining, fixed message types, bounded payloads and no chat or tracking.
+
+## Develop and verify
+
+1. Check `git status --short --branch` and inspect the relevant sources and [game design](docs/DESIGN.md).
+2. Use Node 24, npm and the committed lockfile. Install with `npm ci`. Use `npm run dev` for solo rendering. For rooms use `npm run build` followed by `npm run dev:rooms`. Both servers bind to loopback.
+3. Format touched TS, JS and CSS with the local Prettier. Keep the simulation free of DOM or renderer dependencies. Keep the 1/60 s step, the input responsiveness and the ability to finish with Nani. A younger player must be able to recover from mistakes.
+4. Run `npm run check` after gameplay changes. Review the actual browser screenshots in test-results, especially both children, hero selection, different hats and hair, the 390×844 layout, all three challenges and the reward. A test uses clean local Chrome or Playwright Chromium. Document any unverified platforms.
+5. Keep the offline artifact self-contained, with licenses. Current hard limits are 1,100,000 bytes uncompressed and 360,000 bytes gzipped. Investigate regressions before changing budgets. Avoid runtime downloads or dependencies that require a hosted model.
+6. Update README.md, docs/DESIGN.md, docs/RELEASE.md and these instructions as appropriate.
+
+## Add a character or wardrobe piece
+
+- Append entries in src/avatar/wardrobe.ts. Never reorder saved options. The client stores two looks by stable preset order in chikkapa.v1. The wire format accepts integer indices 0–31 per slot. If changing either format, migrate saves and update the client, Worker and tests together.
+- A hero has a name, a stable numeric hero index and six slot indices in `heroes`. The first two are Tara and Veer. Play and Wardrobe read this list. The title stages the selected hero and the next one. For a third hero check layout, thumbnails, independent saving, reset and room rendering.
+- Model new clothes in src/avatar/body.ts, hair and hats in src/avatar/head.ts, and articulation in src/avatar.ts. Keep the root at ground level facing +Z. The `tall` predicate selects the reference proportions. Check both body types, all poses, projection crops and the mesh budget in tests/avatar.test.ts. Reuse geometry within the rig and dispose old avatars.
+- For a new helper, update helperLooks, the helper table and Round in src/carnival.ts. Include a cue, a readable hint and a fallback for players who need assistance.
+
+## Expand maps
+
+- For retuning, edit the data in src/maps/kite.ts. Keep all targets within 8.45 m and test that a direct click and keyboard control both work. Keep the note list playable without consecutive repeats, including across phrase boundaries.
+- This version has one active map with three mechanics in a fixed order. To add another route, make a second map module and register a stable ID. Move active-map selection into a session, pass that selection through the simulation, world and UI, and have the room host choose before starting. Keep map ID and chapter count identical on all connected clients.
+- For a new mechanic, add its fixed-step state and completion test first. Then add renderer props, input, cues and HUD. Update the room phase bounds and the test suite if the chapter count or movement bounds change. Keep new paid-map proposals separate from the free playtest.
+
+## Backup, release and recovery
+
+- Before pushing, verify `git remote -v`, `gh api user --jq .login` and `gh repo view snxzone/chikkapa-the-game --json nameWithOwner,visibility`. Inspect the working diff, explicitly stage intended files, run `git diff --cached --check`, commit and push the working branch. Compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/main` for main, or the matching remote branch. Never force push or include local test data.
+- For a requested release, build and test that exact revision. Use a new annotated version tag, push the tag and attach dist/index.html under the download name Chikkapa-Kite-Carnival.html to the private release. Verify the asset size and SHA-256, remote revision, visibility and clean tree. Avoid replacing historical release files.
+- Recovery on a new computer uses `gh repo clone snxzone/chikkapa-the-game`, `npm ci`, then `npm run check`. A release asset can be played without restoring the toolchain. Browser saves, local source references and uncommitted edits are not synced by Git.

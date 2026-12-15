@@ -49,12 +49,21 @@ class Scenery {
     const delta = vector(b).sub(vector(a))
     const mid = vector(a).lerp(vector(b), 0.5).toArray()
     const size: Point = [r, delta.length() / (shape === bud ? 2 : 1), r]
-    this.part(shape, mid, size, color, new THREE.Quaternion().setFromUnitVectors(unitY, delta.normalize()))
+    this.part(
+      shape,
+      mid,
+      size,
+      color,
+      new THREE.Quaternion().setFromUnitVectors(unitY, delta.normalize()),
+    )
   }
 
   triangle(a: Point, b: Point, c: Point, color: number) {
     const offset = this.positions.length / 3
-    const n = vector(b).sub(vector(a)).cross(vector(c).sub(vector(a))).normalize()
+    const n = vector(b)
+      .sub(vector(a))
+      .cross(vector(c).sub(vector(a)))
+      .normalize()
     const tint = new THREE.Color(color)
     for (const p of [a, b, c]) {
       this.positions.push(...p)
@@ -79,7 +88,7 @@ class Scenery {
         this.colors.push(tint.r, tint.g, tint.b)
         if (j === 0 || (!closed && i === count - 1)) continue
         const a = (j - 1) * count + i
-        const b = (j - 1) * count + (i + 1) % count
+        const b = (j - 1) * count + ((i + 1) % count)
         faces.push(a, b, a + count, b, b + count, a + count)
       }
     }
@@ -106,47 +115,71 @@ class Scenery {
 
 function platform(batch: Scenery, scale: number, steps: number) {
   const rings: [number, number, number][] = [
-    [0, 0, 0xb3df62], [4.8, 0, 0xa4d958], [8.5, 0, 0x91cf4f],
-    [9.6, 0, 0xbce95a], [9.91, -0.09, 0x9dd940], [10, -0.34, 0x65bc43],
-    [9.93, -0.6, 0x42934a], [9.74, -0.68, 0x35854a],
-    [9.7, -0.69, 0xf7bb72], [9.57, -1.17, 0xf1ae61],
-    [9.46, -1.21, 0xd88549], [9, -2.55, 0xbd7049],
-    [8.5, -2.74, 0x975049], [8.48, -2.76, 0xd78150],
-    [7.2, -3.85, 0xad5f49], [4, -4.85, 0x874748], [0, -5.25, 0x713749],
+    [0, 0, 0xb3df62],
+    [4.8, 0, 0xa4d958],
+    [8.5, 0, 0x91cf4f],
+    [9.6, 0, 0xbce95a],
+    [9.91, -0.09, 0x9dd940],
+    [10, -0.34, 0x65bc43],
+    [9.93, -0.6, 0x42934a],
+    [9.74, -0.68, 0x35854a],
+    [9.7, -0.69, 0xf7bb72],
+    [9.57, -1.17, 0xf1ae61],
+    [9.46, -1.21, 0xd88549],
+    [9, -2.55, 0xbd7049],
+    [8.5, -2.74, 0x975049],
+    [8.48, -2.76, 0xd78150],
+    [7.2, -3.85, 0xad5f49],
+    [4, -4.85, 0x874748],
+    [0, -5.25, 0x713749],
   ]
-  batch.strip(rings.map(([r, y, tint]) => Array.from({ length: steps }, (_, i) => {
-    const a = i * tau / steps
-    const wave = y < -0.5 ? Math.sin(a * 9) * 0.06 + Math.sin(a * 5) * 0.08 : 0
-    return [onRim(a, scale * (y + wave), r * scale), tint]
-  })), true)
+  batch.strip(
+    rings.map(([r, y, tint]) =>
+      Array.from({ length: steps }, (_, i) => {
+        const a = (i * tau) / steps
+        const wave = y < -0.5 ? Math.sin(a * 9) * 0.06 + Math.sin(a * 5) * 0.08 : 0
+        return [onRim(a, scale * (y + wave), r * scale), tint]
+      }),
+    ),
+    true,
+  )
 }
 
 function path(batch: Scenery, random: () => number) {
   const spine = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-4.2, 0, -9.8), new THREE.Vector3(-2.9, 0, -6),
-    new THREE.Vector3(0.2, 0, -2.4), new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(-1.65, 0, 3.5), new THREE.Vector3(0.24, 0, 7.6),
+    new THREE.Vector3(-4.2, 0, -9.8),
+    new THREE.Vector3(-2.9, 0, -6),
+    new THREE.Vector3(0.2, 0, -2.4),
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(-1.65, 0, 3.5),
+    new THREE.Vector3(0.24, 0, 7.6),
     new THREE.Vector3(1.25, 0, 10.4),
   ])
   const bands = [0x93c542, 0xd7b462, 0xf6cb7c, 0xffdf99, 0xf6cb7c, 0xd7b462, 0x93c542]
   const width = [1.06, 1, 0.97, 0, -0.97, -1, -1.06]
-  batch.strip(Array.from({ length: 96 }, (_, i) => {
-    const t = i / 95
-    const center = spine.getPoint(t)
-    const normal = spine.getTangent(t).cross(unitY).negate()
-    const radius = 1.37 + 0.23 * Math.sin(t * 16) + 0.15 * Math.sin(t * 8 - 1)
-    if (i % 2 === 0) {
-      const p = center.clone().addScaledVector(normal, (random() - 0.5) * radius * 2.15)
-      if (p.length() < 9.45) {
-        const r = 0.035 + 0.11 * random()
-        batch.part(bud, [p.x, 0.007, p.z], [r, 0.006, r * 0.7], i % 6 ? 0xe9b962 : 0xffebac)
+  batch.strip(
+    Array.from({ length: 96 }, (_, i) => {
+      const t = i / 95
+      const center = spine.getPoint(t)
+      const normal = spine.getTangent(t).cross(unitY).negate()
+      const radius = 1.37 + 0.23 * Math.sin(t * 16) + 0.15 * Math.sin(t * 8 - 1)
+      if (i % 2 === 0) {
+        const p = center.clone().addScaledVector(normal, (random() - 0.5) * radius * 2.15)
+        if (p.length() < 9.45) {
+          const r = 0.035 + 0.11 * random()
+          batch.part(bud, [p.x, 0.007, p.z], [r, 0.006, r * 0.7], i % 6 ? 0xe9b962 : 0xffebac)
+        }
       }
-    }
-    return width.map((w, k) => {
-      const p = center.clone().addScaledVector(normal, radius * w).clampLength(0, 9.62)
-      return [[p.x, 0.004, p.z], bands[k]]
-    })
-  }), false)
+      return width.map((w, k) => {
+        const p = center
+          .clone()
+          .addScaledVector(normal, radius * w)
+          .clampLength(0, 9.62)
+        return [[p.x, 0.004, p.z], bands[k]]
+      })
+    }),
+    false,
+  )
   return spine.getPoints(48)
 }
 
@@ -159,9 +192,20 @@ function mangoTree(batch: Scenery, [x, y, z]: Point, h: number, palette: number[
   batch.orb(local(0.18, 0.6, -0.01), 0.225 * h, palette[0])
   batch.orb(local(-0.04, 0.77, 0.03), 0.27 * h, palette[1])
   batch.orb(local(0.03, 0.59, 0.13), 0.19 * h, palette[1])
-  for (const [dx, dy, dz] of [[-0.2, 0.52, 0.2], [0.27, 0.52, 0.18], [0.09, 0.6, 0.31], [-0.13, 0.79, 0.28]]) {
+  for (const [dx, dy, dz] of [
+    [-0.2, 0.52, 0.2],
+    [0.27, 0.52, 0.18],
+    [0.09, 0.6, 0.31],
+    [-0.13, 0.79, 0.28],
+  ]) {
     batch.part(bud, local(dx, dy, dz), [h * 0.042, h * 0.057, h * 0.043], 0xffab29)
-    batch.between(local(dx, dy + 0.05, dz), local(dx - 0.067, dy + 0.07, dz + 0.03), h * 0.02, 0x268d54, bud)
+    batch.between(
+      local(dx, dy + 0.05, dz),
+      local(dx - 0.067, dy + 0.07, dz + 0.03),
+      h * 0.02,
+      0x268d54,
+      bud,
+    )
   }
 }
 
@@ -170,7 +214,7 @@ function flower(batch: Scenery, x: number, z: number, r: number, color: number) 
   batch.between([x, 0, z], [x, h, z], r * 0.1, 0x458c40)
   batch.between([x, 0, z], [x + r, h * 0.6, z - r * 0.25], r * 0.31, 0x6bb439, bud)
   for (let i = 0; i < 5; i++) {
-    const a = tau * i / 5
+    const a = (tau * i) / 5
     const t = Math.cos(a) * r * 0.56
     batch.orb([x + Math.sin(a) * r * 0.56, h + t * 0.69, z - t * 0.72], r * 0.4, color)
   }
@@ -198,7 +242,7 @@ function pinwheel(material: THREE.Material) {
   const fan = new Scenery()
   const at = (a: number, r: number, z: number): Point => [Math.cos(a) * r, Math.sin(a) * r, z]
   for (let i = 0; i < 5; i++) {
-    const a = i * tau / 5
+    const a = (i * tau) / 5
     const outer = at(a + 0.67, 0.76, 0.03)
     const joint = at(a + 0.83, 0.34, 0.09)
     fan.triangle([0, 0, 0], at(a, 0.55, -0.08), outer, colors[i])
@@ -218,25 +262,33 @@ function contactShadows(spots: Point[]) {
     vertices.push(x, 0.012, z)
     tints.push(0.07, 0.2, 0.01, 0.48)
     for (let i = 0; i < 12; i++) {
-      const p = new THREE.Vector2(x + Math.sin(i * tau / 12) * radius, z + Math.cos(i * tau / 12) * radius)
+      const p = new THREE.Vector2(
+        x + Math.sin((i * tau) / 12) * radius,
+        z + Math.cos((i * tau) / 12) * radius,
+      )
       p.clampLength(0, 9.59)
       vertices.push(p.x, 0.012, p.y)
       tints.push(0.07, 0.2, 0.01, 0)
-      indices.push(start, start + i + 1, start + (i + 1) % 12 + 1)
+      indices.push(start, start + i + 1, start + ((i + 1) % 12) + 1)
     }
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(tints, 4))
   geometry.setIndex(indices)
-  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, depthWrite: false,
-  }))
+  return new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
 }
 
 export function createIsland() {
   let seed = 4242
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const root = new THREE.Group()
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
   const ground = new Scenery()
@@ -271,9 +323,10 @@ export function createIsland() {
       const a = side * (1.94 + 0.154 * i)
       props.between(onRim(a), onRim(a, 0.68), 0.11, bark)
       props.orb(onRim(a, 0.7), 0.13, pole)
-      if (i) for (const y of [0.23, 0.5]) {
-        props.between(onRim(a, y), onRim(a - side * 0.154, y), 0.066, pole)
-      }
+      if (i)
+        for (const y of [0.23, 0.5]) {
+          props.between(onRim(a, y), onRim(a - side * 0.154, y), 0.066, pole)
+        }
     }
     const pos = onRim(side * 1.23, 2.1, 9.06)
     props.between([pos[0], 0, pos[2]], pos, 0.059, pole)
@@ -301,7 +354,7 @@ export function createIsland() {
   for (let i = 0; i < 230; i++) {
     const r = Math.sqrt(random()) * 9
     const [x, , z] = onRim(random() * tau, 0, r)
-    if (route.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 3.5)) continue
+    if (route.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 3.5)) continue
     const tint = i % 2 ? 0xbce65f : 0x8ac949
     ground.part(bud, [x, 0.001, z], [random() * 0.14 + 0.06, 0.004, 0.077], tint)
     if (i % 6 === 0) {
@@ -319,7 +372,7 @@ export function createIsland() {
   trees.castShadow = true
   root.add(ground.mesh(material), trees, contactShadows(shade))
 
-  const distant = [-1, 1].map(side => {
+  const distant = [-1, 1].map((side) => {
     const scene = new Scenery()
     platform(scene, 0.29, 40)
     mangoTree(scene, [-0.63, 0, 0.15], 2.8, greens)
@@ -334,6 +387,7 @@ export function createIsland() {
 
   return {
     root,
+    distant,
     animate(seconds: number) {
       fans[0].rotation.z = seconds * 1.3
       fans[1].rotation.z = -seconds * 1.6

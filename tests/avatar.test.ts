@@ -1,3 +1,4 @@
+import { heroes } from '../src/avatar/wardrobe.ts'
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
@@ -16,7 +17,7 @@ test('every wardrobe choice changes the generated doll and every preset uses val
       const avatar = createAvatar({ ...defaultLook, [slot]: i })
       // Compare each option to its siblings without fixing a particular art style.
       const signature = createHash('sha256')
-      avatar.root.traverse(part => {
+      avatar.root.traverse((part) => {
         if (!(part instanceof Mesh)) return
         signature.update(part.geometry.getAttribute('position').array)
         signature.update(part.geometry.getAttribute('color').array)
@@ -26,7 +27,7 @@ test('every wardrobe choice changes the generated doll and every preset uses val
       appearances.add(hash)
       avatar.dispose()
     }
-    for (const look of [defaultLook, ...Object.values(helperLooks)]) {
+    for (const look of [defaultLook, ...heroes.map((h) => h.look), ...Object.values(helperLooks)]) {
       assert.ok(wardrobe[slot][look[slot]], 'Invalid preset ' + slot)
     }
   }
@@ -38,7 +39,7 @@ test('all hat and hair pairings produce finite indexed meshes in every pose', ()
     for (const hair of wardrobe.hair.keys()) {
       const avatar = createAvatar({ ...defaultLook, hat, hair })
       let meshes = 0
-      avatar.root.traverse(part => {
+      avatar.root.traverse((part) => {
         if (!(part instanceof Mesh)) return
         meshes++
         const geometry = part.geometry
@@ -75,7 +76,7 @@ test('feet stay above the floor while running, and replacing a doll releases its
     assert.ok(bounds.setFromObject(avatar.root, true).min.y >= -0.001)
   }
   const resources = new Set()
-  avatar.root.traverse(part => {
+  avatar.root.traverse((part) => {
     if (!(part instanceof Mesh)) return
     for (const resource of [part.geometry, part.material]) {
       resources.add(resource)
@@ -85,4 +86,24 @@ test('feet stay above the floor while running, and replacing a doll releases its
   avatar.dispose()
   assert.equal(resources.size, 0)
   assert.equal(scene.children.length, 0)
+})
+
+test('both starting characters stand on the ground, run, and wear every item', () => {
+  const bounds = new Box3()
+  for (const { name, look } of heroes) {
+    for (const key of slots)
+      for (const value of wardrobe[key].keys()) {
+        const doll = createAvatar({ ...look, [key]: value })
+        for (const pose of poses) {
+          doll.animate(0.1, pose)
+          bounds.setFromObject(doll.root, true)
+          assert(
+            bounds.min.y >= -0.002,
+            name + ' ' + key + ' ' + value + ' ' + pose + ' below floor ' + bounds.min.y,
+          )
+          assert(bounds.max.y < 3.45)
+        }
+        doll.dispose()
+      }
+  }
 })

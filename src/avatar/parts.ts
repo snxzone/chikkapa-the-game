@@ -1,7 +1,17 @@
 import {
-  BufferGeometry, CatmullRomCurve3, Color, Euler, Float32BufferAttribute,
-  Matrix3, Matrix4, Mesh, MeshStandardMaterial, Quaternion, SphereGeometry,
-  TubeGeometry, Vector3,
+  BufferGeometry,
+  CatmullRomCurve3,
+  Color,
+  Euler,
+  Float32BufferAttribute,
+  Matrix3,
+  Matrix4,
+  Mesh,
+  MeshStandardMaterial,
+  Quaternion,
+  SphereGeometry,
+  TubeGeometry,
+  Vector3,
 } from 'three'
 
 export type Point = [number, number, number]
@@ -70,7 +80,10 @@ export class Part {
   }
 
   cord(points: Point[], radius: number, tint: Tint, closed = false) {
-    const curve = new CatmullRomCurve3(points.map(p => new Vector3(...p)), closed)
+    const curve = new CatmullRomCurve3(
+      points.map((p) => new Vector3(...p)),
+      closed,
+    )
     this.add(new TubeGeometry(curve, points.length * 3, radius, 7, closed), tint)
     if (!closed && typeof tint === 'string') {
       this.bead(...points[0]!, radius, tint)
@@ -80,15 +93,21 @@ export class Part {
 
   // Closed rings from the centre of a patch toward its edge, or from the
   // bottom of a garment to the top. Position and colour share the same seam.
-  rings(rows: number, columns: number, sample: (row: number, angle: number, col: number) => Point, tint: Tint, closed = true) {
+  rings(
+    rows: number,
+    columns: number,
+    sample: (row: number, angle: number, col: number) => Point,
+    tint: Tint,
+    closed = true,
+  ) {
     const pos = []
     const idx = []
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < columns; col++) {
-        pos.push(...sample(row, col / columns * tau, col))
+        pos.push(...sample(row, (col / columns) * tau, col))
         if (row === 0 || (!closed && col === columns - 1)) continue
         const i = row * columns + col
-        const j = row * columns + (col + 1) % columns
+        const j = row * columns + ((col + 1) % columns)
         idx.push(i - columns, i, j, i - columns, j, j - columns)
       }
     }
@@ -101,28 +120,43 @@ export class Part {
 
   // Rows are [height, half width, half depth].
   lathe(profile: Point[], tint: Tint, x = 0, z = 0) {
-    this.rings(profile.length, 24, (r, a) => {
-      const [y, w, d] = profile[r]!
-      return [x + Math.cos(a) * w, y, z + Math.sin(a) * d]
-    }, tint)
+    this.rings(
+      profile.length,
+      24,
+      (r, a) => {
+        const [y, w, d] = profile[r]!
+        return [x + Math.cos(a) * w, y, z + Math.sin(a) * d]
+      },
+      tint,
+    )
   }
 
   star(x: number, y: number, z: number, radius: number, color: string, tilt = 0) {
-    this.rings(4, 10, (r, a, col) => {
-      const d = radius * (col % 2 ? 0.57 : 1) * [0, 0.84, 1, 0.98][r]!
-      return [
-        x - Math.sin(a + tilt) * d,
-        y + Math.cos(a + tilt) * d,
-        z + [0.32, 0.22, 0.13, -0.18][r]! * radius,
-      ]
-    }, color)
+    this.rings(
+      4,
+      10,
+      (r, a, col) => {
+        const d = radius * (col % 2 ? 0.57 : 1) * [0, 0.84, 1, 0.98][r]!
+        return [
+          x - Math.sin(a + tilt) * d,
+          y + Math.cos(a + tilt) * d,
+          z + [0.32, 0.22, 0.13, -0.18][r]! * radius,
+        ]
+      },
+      color,
+    )
   }
 
   flower(x: number, y: number, z: number, radius: number, color: string) {
     for (let i = 0; i < 5; i++) {
-      const a = i * tau / 5
-      this.ellipsoid([x - Math.sin(a) * radius * 0.53, y + Math.cos(a) * radius * 0.53, z],
-        [radius * 0.36, radius * 0.51, radius * 0.27], color, a, 9)
+      const a = (i * tau) / 5
+      this.ellipsoid(
+        [x - Math.sin(a) * radius * 0.53, y + Math.cos(a) * radius * 0.53, z],
+        [radius * 0.36, radius * 0.51, radius * 0.27],
+        color,
+        a,
+        9,
+      )
     }
     this.bead(x, y, z + radius * 0.24, radius * 0.35, '#ffb817')
   }
