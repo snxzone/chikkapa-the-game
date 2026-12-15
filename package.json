@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5187",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p worker/tsconfig.json",
     "build": "npm run typecheck && vite build && node scripts/budget.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4187",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:rooms": "node tests/rooms.mjs",
+    "dev:rooms": "wrangler dev --local --port 8787"
   },
   "engines": {
     "node": ">=22.18.0"
@@ -20,10 +22,13 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@types/three": "^0.187.0",
     "playwright": "^1.66.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "wrangler": "^4.173.1",
+    "ws": "^8.23.2"
   }
 }

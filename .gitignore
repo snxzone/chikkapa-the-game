@@ -14,3 +14,7 @@ test-results/
 playwright-report/
 .vscode/
 .idea/
+
+.wrangler/
+.dev.vars*
+worker-configuration.d.ts
