@@ -1,3 +1,4 @@
+import { valley } from '../vale/world.ts'
 import * as T from 'three'
 import { Scenery } from '../island.ts'
 import { ground, halfWidth, mid, pathX, type Realm } from './realms.ts'
@@ -90,6 +91,7 @@ function sky(r: Realm) {
   )
 }
 export function landscape(realm: Realm) {
+  if (realm.id === 'marigold') return valley()
   const group = new T.Group()
   const c = palettes[realm.landscape]
   const lake = realm.landscape === 'lake',

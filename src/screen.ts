@@ -13,7 +13,7 @@ export const btn = (act: string, label: string, i = '', color = 'sun', disabled 
 export const circle = (act: string, label: string, i = act) =>
   `<button data-act="${act}" class="circle" title="${label}" aria-label="${label}">${icon(i)}</button>`
 const back = (act = 'home') => '<div class="back">' + circle(act, 'Go back', 'back') + '</div>'
-const help = `<p><strong>The Sky Thread</strong> · Click the gold arrow to travel. Tap a shadow to keep firing sparks. Red circles mean jump or move!</p>
+const help = `<p><strong>Explore the vale</strong> · Find seven bells. M opens the map, G flies and T brings sunset. Right-drag to look around.</p><p><strong>The Sky Thread</strong> · Click the gold arrow to travel. Tap a shadow to keep firing sparks. Red circles mean jump or move!</p>
 <p>Use WASD or arrows to move, Space to jump and J for Spark. E spends one blue charge. R calls a blessing with all three. F brings family help. Drag with the right mouse button to look around. C faces the path.</p>
 <p><strong>Kite Carnival</strong> · Click stars and flowers, then point to fly. F calls a helper. Play alone or race in a local room.</p>`
 export function tools(muted: boolean, playing = false) {

@@ -23,3 +23,15 @@ Left 50% is Hanuman, unmistakable noble vanara monkey face with warm tan and ivo
 
 Right 50% is Shiva, powerful youthful adult with serene blue skin, chiseled Indian facial features, resolute compassionate expression, long midnight hair swept into high matted topknot with luminous white crescent, white horizontal tripundra on brow and vertical third eye, rudraksha bead garlands, elegant coiled cobra at neck, draped tiger-patterned cloth, tall prominent three-prong golden trishul beside shoulder. Circular full moon halo with a concentric radiant motif, snow and wind swirling in the air, dark indigo and turquoise firmament and high snowy Himalayan ridges. Dynamic and luminous. Keep both highly recognizable and iconic with clear atmospheric negative space behind them.
 ```
+
+## Himalayan sky for Marigold Vale
+
+The built-in OpenAI image generation tool made an original wide panorama from the prompt below. Sharp encoded the [production WebP](../src/vale/himalaya.webp) at quality 94. The image measures 2172 × 724 and occupies 258,920 bytes. It supplies distant snow peaks, sky and clouds on the sky dome and colour for the river reflections. All nearby landmarks, terrain, creatures and vegetation are real-time Three.js geometry. The map is generated locally from terrain data.
+
+```text
+SHA-256 a4d31ceb0e7ee4d5b678a6cd9a8caa217141040989b1b5ee9b7ab25bb80bccda
+```
+
+### Final sky prompt
+
+A production background panorama asset for a gorgeous hand painted anime adventure game. An extremely wide 3:1 horizontal landscape, filling the frame edge to edge, of a brilliant Indian Himalayan sky in the late sunny morning and ONLY very distant blue mountains below it. It is a backdrop painted on a long rectangular canvas for a 3D fantasy RPG. A breathtaking sense of height, scale and light, exquisite painterly gouache brushwork with crisp sunlit shapes and a tranquil dreamy quality. Rich clear cerulean blue overhead graduating to luminous pale turquoise and warm ivory at the horizon. Immense sculpted banks of sunlit fluffy white cumulus with warm creamy rims and periwinkle cool shadows, some fine sweeping streaks of cirrus high in the blue. Clouds are majestic and irregular in scale. Light comes from the upper left outside the picture. Put two especially beautiful banks of cumulus in left and right thirds with blue gaps in the center. Sky occupies the top 75 percent of the composition. DISTANT snow capped jagged Himalayan peaks emerge from pale blue atmospheric mist only in the bottom quarter, highest on either side of the frame, dipping very low right in the center to leave space for the 3D world. Distant peaks have warm light on their left faces and soft cornflower blue shadows. The bottom edge dissolves into luminous hazy pale robin egg blue mist. All mountains are very distant. No near objects, no land beneath the mountains, no trees, no grass, no sun disk, no valley floor, no buildings, no structures, no birds, no characters or aircraft. No interface, no frame, no text, no logos. Wide 3:1 panorama.

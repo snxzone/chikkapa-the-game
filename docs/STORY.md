@@ -15,6 +15,18 @@ Tara or Tej can be the child in every chapter. The child remembers the world thr
 
 The opening, short checkpoint lines and closing in [realms.ts](../src/journey/realms.ts) are playable. The cradle is a narrated memory in text. A future scene could show the baby watching a patch of light travel across the ceiling. The child grows in scale across the three chapters. Clothes, powers and the selected hero carry between visits.
 
+## A walk in Marigold Vale
+
+Read this together on the starting hill if the child wants a story for exploration.
+
+> “When you were tiny,” Nani says, “I sang you a song. One morning I forgot how it ended. Then the mill turned, a lantern jingled, and I knew where the notes had gone.”
+>
+> Chikkapa gives the thread a tug. “I think I heard one at the waterfall!”
+>
+> “Well,” says Nani, “which one shall we find first?”
+
+Each discovery plays a little more of the melody. After the seventh, let the child choose who wears the peacock crown. Ask where they would hide an eighth note. Write the place, a line for Nani and a sound below. The dialogue above is for reading aloud. The game shows short place-specific messages and plays the tune.
+
 ## Write the next chapter together
 
 Copy this block into a note. One sentence in each line is enough. Use fictional details if you intend to share it.

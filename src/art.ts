@@ -1,4 +1,9 @@
 const paths: Record<string, string> = {
+  map: '<path d="M1 5L8 2V19L1 22ZM9 2L15 5V22L9 19ZM16 5L23 2V19L16 22Z"/>',
+  moon: '<path d="M14 1A11 11 0 1 0 23 16A10 10 0 0 1 14 1Z"/><path d="M19 2Q19 7 24 7Q19 7 19 12Q19 7 14 7Q19 7 19 2"/>',
+  sun: '<circle cx="12" cy="12" r="6"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4" stroke-width="2" stroke="currentColor"/>',
+  chime:
+    '<path d="M2 18Q6 15 6 9A6 6 0 0 1 18 9Q18 15 22 18ZM9 20A3 3 0 0 0 15 20"/><circle cx="12" cy="3" r="2.5"/>',
   compass: '<path d="M12 1 22 22 12 17 2 22Z M12 8 10 16 14 16Z" fill-rule="evenodd"/>',
   bolt: '<path d="M15 1 3 14h7l-1 9 12-14h-7z"/>',
   lotus:

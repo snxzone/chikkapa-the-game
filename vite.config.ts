@@ -3,5 +3,5 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 export default defineConfig({
   plugins: [viteSingleFile()],
-  build: { target: 'es2022', chunkSizeWarningLimit: 950 },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1600 },
 })

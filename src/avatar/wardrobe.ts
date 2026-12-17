@@ -36,6 +36,7 @@ export const wardrobe: Record<keyof Look, Item[]> = {
     item('Sun plume', '#f66d1f'),
     item('Lotus crest', '#f161af'),
     item('Moon wings', '#49c9f6'),
+    item('Peacock crown', '#11bfba'),
   ],
   outfit: [
     item('Sky scout', '#02babd'),

@@ -13,7 +13,7 @@
 2. Use Node 24, npm and the committed lockfile. Install with `npm ci`. Use `npm run dev` for solo rendering. For rooms use `npm run build` followed by `npm run dev:rooms`. Both servers bind to loopback.
 3. Format touched TS, JS and CSS with the local Prettier. Keep the simulation free of DOM or renderer dependencies. Keep the 1/60 s step, the input responsiveness and the ability to finish with Nani. A younger player must be able to recover from mistakes.
 4. Run `npm run check` after gameplay changes. Review the actual browser screenshots in test-results, especially both children, hero selection, different hats and hair, the 390×844 layout, the three worlds, warnings, bells, blessings, bosses and endings, all three Carnival challenges and the rewards. A test uses clean local Chrome or Playwright Chromium. Document any unverified platforms. The standard gamepad check is simulated.
-5. Keep the offline artifact self-contained, with licenses. Current hard limits are 1,100,000 bytes uncompressed and 360,000 bytes gzipped. Investigate regressions before changing budgets. Avoid runtime downloads or dependencies that require a hosted model.
+5. Keep the offline artifact self-contained, with licenses. Current hard limits are 1,600,000 bytes uncompressed and 800,000 bytes gzipped. The larger 0.3 budget includes the WebP panorama. Record actual size and a moving frame sample in docs/RELEASE.md. Investigate regressions before changing budgets. Avoid runtime downloads or dependencies that require a hosted model.
 6. Update README.md, docs/DESIGN.md, docs/RELEASE.md and these instructions as appropriate.
 
 ## Add a character or wardrobe piece
@@ -24,6 +24,12 @@
 - For a new helper, update helperLooks, the helper table and Round in src/carnival.ts, family and Quest in src/journey, and saved helper validation. Include a cue, a readable hint and a fallback for players who need assistance.
 
 ## Expand maps
+
+### Marigold Vale
+
+- Keep free exploration and the story on one terrain. Use src/vale/terrain.ts for paths, bells, solids, limits and river height. Keep the deck and the walking surface aligned. Each bell includes a preferred landing yaw and pitch in radians. Check the sightline after moving trees or buildings.
+- Preserve the order of bells and hat 12. The optional `book.marigold.bells` bit mask shares the existing browser save. Keep story checkpoints and room packets independent of it. Recheck the tune, reward, UI counts, map pins and all origin-to-destination tests if adding a bell.
+- Use `VALE_ONLY=1 npm run test:browser` after building for the focused run. Inspect the seven arrival images, mobile map, sunset, title, wardrobe and story opening. Keep shader failures visible to tests. Confirm file size, loading, resolution and moving frame times on the tested machine.
 
 ### The Sky Thread
 

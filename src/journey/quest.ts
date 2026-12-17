@@ -1,7 +1,8 @@
+import { allBells, bells, resolve, swimming, surface, solids } from '../vale/terrain.ts'
 import { clamp, STEP as dt, type Helper } from '../carnival.ts'
 import { blessings, family, halfWidth, mid, powers, realms, type Place, type Realm } from './realms.ts'
 
-export type Save = { stage: number; gems: number; won: boolean }
+export type Save = { stage: number; gems: number; won: boolean; bells?: number }
 export type Book = Record<string, Save>
 export function readBook(raw: unknown): Book {
   return Object.fromEntries(
@@ -14,6 +15,9 @@ export function readBook(raw: unknown): Book {
           stage,
           gems: Number.isInteger(s?.gems) && s!.gems > 0 ? s!.gems & ((1 << r.treasures.length) - 1) : 0,
           won: s?.won === true,
+          ...(r.id === 'marigold' && s && Number.isInteger(s.bells) && (s.bells ?? 0) > 0
+            ? { bells: s.bells! & allBells }
+            : {}),
         },
       ]
     }),
@@ -92,6 +96,59 @@ export class Quest {
   focused?: Enemy
   combat = false
   ready = false
+  roam = false
+  evening = false
+  soaring = false
+  travelling = false
+  target = 4
+  private cruising = 0
+  get chimes() {
+    return this.save.bells ?? 0
+  }
+  private choose() {
+    if (this.chimes === allBells) {
+      this.target = (this.target + 1) % bells.length
+      return
+    }
+    let d = Infinity
+    bells.forEach((b, i) => {
+      const distance = range(this, b)
+      if (!(this.chimes & (1 << i)) && distance < d) {
+        this.target = i
+        d = distance
+      }
+    })
+  }
+  soar() {
+    if (!this.roam) return
+    this.ready = true
+    this.stop()
+    this.soaring = !this.soaring
+    if (this.soaring) this.say('jump')
+  }
+  visit(index: number) {
+    if (!this.roam || !bells[index]) return
+    this.target = index
+    this.go(bells[index])
+    this.travelling = this.soaring = true
+    this.say('jump')
+  }
+  private discover() {
+    for (const [i, site] of bells.entries()) {
+      if (this.soaring || range(site, this) > 2.62 || this.y > 1.8 || this.chimes & (1 << i)) continue
+      this.save.bells = this.chimes | (1 << i)
+      this.persist()
+      this.say(
+        'win',
+        site,
+        this.chimes === allBells
+          ? 'Seven bells! Peacock crown unlocked'
+          : site.name + ' · ' + site.story,
+        count(this.chimes),
+      )
+      this.choose()
+    }
+  }
   private autoAttack = false
   private hintDelay = 0
   private save: Save
@@ -109,6 +166,7 @@ export class Quest {
     book: Book,
     emit: (event: Event) => void = () => {},
     persist: () => void = () => {},
+    roam = false,
   ) {
     this.index = index
     this.hero = hero
@@ -118,14 +176,17 @@ export class Quest {
     this.persist = persist
     this.realm = realms[index]
     this.save = book[this.realm.id]
-    this.stage = this.save.stage
+    this.roam = roam && this.realm.id === 'marigold'
+    this.stage = this.roam ? 0 : this.save.stage
     this.level = 1 + Object.values(book).filter((s) => s.won).length
     this.maxLife = this.life =
       90 +
       10 * this.level +
       featherHealth * Object.values(book).reduce((total, s) => total + count(s.gems), 0)
     this.checkpoint()
-    this.spawn()
+    if (this.roam) {
+      if (this.chimes) this.choose()
+    } else this.spawn()
   }
   get objective() {
     return this.realm.path[this.stage]
@@ -150,12 +211,23 @@ export class Quest {
     return { x: this.objective.x + (n - 2) * 2.65, z: this.objective.z }
   }
   get goal(): Place {
+    if (this.roam) return bells[this.target]
     if (this.enemies.length) return this.focused ?? this.nearest()!
     if (this.nextNote) return this.bell(this.nextNote)
     if (this.objective.ritual === 'wind' && this.y < 0.7 && this.lifting === 0) return this.windPad
     return this.objective
   }
+  // Route assisted walks and the visible thread over the bridge. Manual
+  // walking and custom waypoints remain free to cross the shallows.
+  route(target: Place) {
+    if (this.realm.id === 'marigold' && !this.roam && target.z < -90) {
+      if (this.z > -49) return { x: 0, z: -50 }
+      if (this.z > -87) return { x: 0, z: -88 }
+    }
+    return target
+  }
   get task() {
+    if (this.roam) return bells[this.target].name
     if (this.enemies.length)
       return !this.ready && range(this, this.goal) < 13
         ? 'Tap the shadow'
@@ -213,6 +285,7 @@ export class Quest {
     return nearest
   }
   stop() {
+    this.travelling = false
     this.autoAttack = false
     this.destination = undefined
     this.focused = undefined
@@ -226,12 +299,28 @@ export class Quest {
   }
   jump() {
     this.ready = true
+    if (this.soaring) {
+      if (this.cruising <= 19) {
+        this.cruising = 24
+        this.say('jump')
+      }
+      return
+    }
     this.jumpBuffer = 0.16
   }
   summon() {
     if (this.familyRest > 0 || this.retreat || this.finished) return
     this.ready = true
-    if (this.helper === 'nani') this.stop()
+    if (this.helper === 'nani') {
+      if (this.roam) this.visit(this.target)
+      else {
+        // Bring a lost child back to the story before attempting guidance
+        // from behind an outlying building or beyond the palace.
+        if (this.realm.id === 'marigold' && (Math.abs(this.x) > 22 || this.z < -148 || this.z > 18))
+          this.checkpoint()
+        else this.stop()
+      }
+    }
     this.assist = 9
     this.familyRest = 13
     if (this.helper === 'papa') this.guard = 9
@@ -333,39 +422,78 @@ export class Quest {
   private walk(dx: number, dz: number) {
     const manual = !!(dx || dz)
     if (manual) this.stop()
-    const guide = this.guided && !manual && !this.destination
+    const guide = !this.roam && this.guided && !manual && !this.destination
     const target = this.destination ?? (guide ? this.goal : null)
     const attacking = this.autoAttack || guide
     if (target) {
-      dx = target.x - this.x
-      dz = target.z - this.z
-      if ((attacking && this.enemies.length && Math.hypot(dx, dz) < 6.4) || Math.hypot(dx, dz) < 0.32) {
+      const waypoint = attacking ? this.route(target) : target
+      dx = waypoint.x - this.x
+      dz = waypoint.z - this.z
+      if ((attacking && this.enemies.length && range(this, target) < 6.4) || Math.hypot(dx, dz) < 0.32) {
         dx = dz = 0
-        if (!attacking) this.destination = undefined
+        if (!attacking && !this.travelling) this.destination = undefined
       }
     }
     if (attacking && this.enemies.length && !this.focused && this.autoAttack)
       this.destination = this.nearest()
-    const speed = (this.flying ? 10 : 6.8) / Math.max(1, Math.hypot(dx, dz))
+    const vale = this.realm.id === 'marigold'
+    let pace = this.flying ? 10 : vale && swimming(this.x, this.z) ? 4.6 : 6.8
+    if (this.soaring) pace = 15
+    if (this.travelling) {
+      const d = range(this, this.goal)
+      pace = Math.min(21, d * 2.6)
+      if (d < 0.82) {
+        this.yaw = Math.PI + bells[this.target].view[0]
+        this.soaring = false
+        this.stop()
+        this.vy = Math.min(0, this.vy)
+        dx = dz = 0
+        if (this.chimes & (1 << this.target)) {
+          this.say('hint', this, this.task)
+          this.choose()
+        }
+      }
+    }
+    const speed = pace / Math.max(1, Math.hypot(dx, dz))
     this.vx += (speed * dx - this.vx) * 0.31
     this.vz += (speed * dz - this.vz) * 0.31
     if (Math.hypot(dx, dz) > 0.1 && !this.casting) {
       const turn = Math.atan2(dx, dz) - this.yaw
       this.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * 0.25
     }
-    this.z = clamp(this.z + this.vz * dt, this.objective.z - 6, 6)
-    const w = halfWidth(this.realm, this.z) - 0.45,
-      c = mid(this.realm, this.z)
-    this.x = clamp(this.x + this.vx * dt, c - w, c + w)
+    if (vale) {
+      const old = surface(this.x, this.z)
+      const pos = resolve(this.x + this.vx * dt, this.z + this.vz * dt, this.y)
+      this.x = pos.x
+      this.z = pos.z
+      if (this.soaring || this.y > 0) this.y = Math.max(0, this.y + old - surface(this.x, this.z))
+    } else {
+      this.z = clamp(this.z + this.vz * dt, this.objective.z - 6, 6)
+      const w = halfWidth(this.realm, this.z) - 0.45,
+        c = mid(this.realm, this.z)
+      this.x = clamp(this.x + this.vx * dt, c - w, c + w)
+    }
     if (this.jumpBuffer && this.y <= 0) {
       this.vy = 8.5
       this.jumpBuffer = 0
       this.say('jump')
     }
-    if (this.flying) {
+    if (this.soaring) {
+      // Look ahead over sloped ground and tall towers before crossing them.
+      const floor = surface(this.x, this.z)
+      let height = 12
+      for (const s of solids) {
+        const margin = range(s, this) - s.r
+        height = Math.max(height, s.h + 2 - Math.max(0, margin - 2) * 1.5)
+      }
+      const ahead = surface(this.x + this.vx * 0.55, this.z + this.vz * 0.55)
+      this.cruising = Math.max(height, ahead - floor + 9, this.cruising - dt * 12)
+      this.vy = clamp((this.cruising - this.y) * 4, -13, 28)
+    } else if (this.flying) {
       this.vy = (2.15 - this.y) * 6
     } else {
-      this.vy -= 22 * dt
+      this.vy = Math.max(-19, this.vy - 22 * dt)
+      this.cruising = 0
     }
     this.y = Math.max(0, this.y + this.vy * dt)
     if (!this.y) this.vy = 0
@@ -476,6 +604,10 @@ export class Quest {
         this.say('loot', t, 'Peacock feather · +' + featherHealth + ' health forever')
       }
     })
+    if (this.roam) {
+      this.discover()
+      return
+    }
     if (this.enemies.length) return
     const d = range(this, this.objective)
     if (this.nextNote) {

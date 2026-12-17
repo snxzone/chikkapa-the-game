@@ -6,4 +6,4 @@ assert.deepEqual(readdirSync('dist'), ['index.html'], 'The offline release must 
 const file = readFileSync('dist/index.html')
 const gz = gzipSync(file).length
 console.log(`Offline file ${file.length} B · gzip ${gz} B`)
-assert(file.length < 1_100_000 && gz < 360_000, 'Review asset size before releasing')
+assert(file.length < 1_600_000 && gz < 800_000, 'Review asset size before releasing')

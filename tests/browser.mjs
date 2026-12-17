@@ -1,3 +1,4 @@
+import { explore } from './vale.mjs'
 import { adventure } from './journey.mjs'
 import { strict as assert } from 'node:assert'
 import { existsSync, mkdirSync } from 'node:fs'
@@ -26,6 +27,9 @@ const pageFor = async (url) => {
   page.on('pageerror', (e) => {
     console.error(e)
     errors.push(e.message)
+  })
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /WebGL|Shader Error/i.test(m.text())) errors.push(m.text().slice(0, 900))
   })
   page.on('request', (r) => {
     if (!r.url().startsWith(url) && !r.url().startsWith('data:'))
@@ -225,7 +229,10 @@ async function multiplayer() {
   await b.close()
 }
 try {
-  if (!process.env.ROOMS_ONLY) {
+  if (!process.env.ROOMS_ONLY && !process.env.JOURNEY_ONLY) {
+    await explore(await pageFor(pathToFileURL('dist/index.html').href), { button, act, shot, at })
+  }
+  if (!process.env.ROOMS_ONLY && !process.env.VALE_ONLY) {
     if (!process.env.JOURNEY_ONLY) await solo()
     await adventure(await pageFor(pathToFileURL('dist/index.html').href), {
       button,
@@ -235,7 +242,7 @@ try {
       sample,
     })
   }
-  if (!process.env.SOLO_ONLY && !process.env.JOURNEY_ONLY) await multiplayer()
+  if (!process.env.VALE_ONLY && !process.env.SOLO_ONLY && !process.env.JOURNEY_ONLY) await multiplayer()
   assert.deepEqual(errors, [])
 } catch (e) {
   await Promise.all(

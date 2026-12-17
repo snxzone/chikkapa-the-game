@@ -147,6 +147,7 @@ async function verifyController(p, act, at, shot) {
       b.pressed = false
       await new Promise(requestAnimationFrame)
     }, i)
+  await press(15)
   await press(0)
   await at(p, '.book')
   await press(15)

@@ -28,7 +28,7 @@ test('every adventure stop, note, crest and feather has a reachable and valid de
     assert.ok(r.path.length > 1 && r.path.at(-1)?.ritual === 'heart')
     let last = 0
     for (const stop of r.path) {
-      assert.ok(stop.z < last - 8 && stop.z >= -96)
+      assert.ok(stop.z < last - 8 && stop.z >= (r.id === 'marigold' ? -190 : -96))
       assert.ok(stop.wisps >= 1 && stop.wisps <= 3)
       last = stop.z
       if (stop.ritual === 'song') {

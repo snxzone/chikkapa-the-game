@@ -1,10 +1,34 @@
 # Chikkapa · Game design
 
-**The Sky Thread · 0.2.0 · local family playtest · 17 December 2026**
+**The Sky Thread · 0.3.0 · local family playtest · 17 December 2026**
 
 ## The promise
 
-A child can spend five minutes dressing up, ask for help from someone familiar, and come home wearing a piece of their own story. Choose **Start adventure** for a solo journey or **Kite Carnival** for short games with family. Both use the same children, outfits and flying kite. Adults can read the short story beats aloud. During play a glowing trail, a directional arrow and visible targets show the next step.
+A child can spend five minutes dressing up, ask for help from someone familiar, and come home wearing a piece of their own story. Choose **Explore the vale** to wander, **Story adventure** to help the creatures or **Kite Carnival** for short games with family. All use the same children, outfits and flying kite. Adults can read the short story beats aloud. During play a glowing trail, a directional arrow and visible targets show the next step.
+
+## Seven bells of Marigold Vale
+
+The 0.3 playtest concentrates on one continuous outdoor world. From the opening hill, the palace, bridge, lake and villages give a child something to point to before learning the controls. The [Wishcraft clip](https://x.com/threejs/status/2133443112668410036) inspired the low camera, layered landscape and emphasis on travelling to a visible landmark. Marigold Vale has original scenery, landmarks, heroes and music.
+
+In the [read-aloud story](STORY.md), Nani left part of her song in the valley. Each bell remembers a note. The child can explore in any order. The early bells sound a short phrase and the last plays the whole tune. A crown with five peacock feathers stays in the wardrobe. There is no score, timer, combat or penalty for landing in water.
+
+| Place | What to look for |
+| --- | --- |
+| Mango Bazaar | Hanging pennants, striped shop awnings and baskets of fruit |
+| Saffron Mill | A pair of moving sails above the meadow |
+| Rainbow Falls | A rainbow in front of a waterfall and lotus pool |
+| Star Orchard | Pink blossom and lanterns below the branches |
+| Sun Palace | A line of lamps leading up to the domed gate |
+| Hanuman Hill | A great golden gada framed by a sun wheel |
+| Banyan Shrine | A thread of light under the old tree |
+
+**A first trip.** Ask where the child wants to go. The compass initially points to the palace. Choosing a map pin starts a guided flight that turns towards the landmark on approach. Steering hands control back immediately. Press G to land. A bell sounds within 2.62 m horizontally and below 1.8 m of altitude, with free flight off. The map shows a tick, and the compass suggests another bell. Visiting an old site is allowed. The seventh note unlocks the crown on either hero.
+
+**World rules.** The playable area measures 248 × 250 m. The map draws its contours, shoreline, houses and roads from the terrain module. Its tree symbols are decorative. The simulation and renderer share ground height and the curved bridge profile. The shallows slow walking to 4.6 m/s. Building footprints and the largest trunks keep the child outside. Smaller plants, ornamental walls and rails are passable. Buildings are exterior landmarks. The far peaks beyond the hills form the sky.
+
+**Flight.** G toggles free flight at 15 m/s. A selected trip reaches 21 m/s, brakes and lands automatically. Wings follow the surface with a nominal 12 m clearance, anticipate tall structures and allow a temporary lift with Space. This separate travel ability costs no mana. The story uses the shorter Hanuman blessing and wind pads for its challenges. Nani can bring a child who wandered far off course back to their current story checkpoint.
+
+**Rendering.** A WebP panorama, daylight and sunset lighting, distance fog, batched architecture and moving wings, sails and foliage share one scene. A sampled height texture anchors an instanced field of grass and flowers near the camera. Soft shadows baked into ground colours keep far objects connected to the landscape. The shadow camera follows the player. Trees outside the view and shadow range are culled in batches. The lake samples sky colours and terrain depth for ripples and shore foam. No world streaming or remote texture requests are needed.
 
 ## The Sky Thread
 
@@ -16,7 +40,7 @@ Nani tied a golden thread to the child's cradle. When the thread tugs back, a li
 | Lotus Crossing | 8 | Take a wind ring, ring the ferry bells, then take a second leap. | The Rain Keeper sends a wave from its own position. | Lotus crest |
 | Moonpeak | 10 | Find the cradle song, glide uphill and play the longer phrase. | The Long Night surrounds a calm centre with a damaging ring. | Moon wings |
 
-Each chapter is a compact route with four stops, optional side trips and a final encounter. All are open from the start so siblings can choose a favourite. The journey suggests the next unfinished world. The child grows slightly with story age. Playtime is intentionally short, with room to explore, dress up and try a different power. An open-ended world, an inventory economy and long quests would be separate expansions.
+Each chapter is a compact route with four stops, optional side trips and a final encounter. All are open from the start so siblings can choose a favourite. The journey suggests the next unfinished world. The child grows slightly with story age. Playtime is intentionally short, with room to explore, dress up and try a different power. Exploration in Marigold Vale is available independently from the title. The other two worlds retain their compact routes.
 
 ### The first minute
 
@@ -43,11 +67,11 @@ Ordinary shadows deal 12 damage. Bosses deal 22. A hit starts 1.25 seconds of pr
 
 ### Movement and rendering
 
-- The simulation uses a 1/60 s fixed step. The client caps a long frame at 100 ms. A hidden solo tab pauses. Movement is camera-relative with normalized diagonal speed, a 6.8 m/s run, a 10 m/s flight and 31% velocity correction each tick. The player stays 0.45 m inside the route edge.
+- The simulation uses a 1/60 s fixed step. The client caps a long frame at 100 ms. A hidden solo tab pauses. Movement is camera-relative with normalized diagonal speed, a 6.8 m/s run, a 10 m/s flight and 31% velocity correction each tick. On the two compact routes the player stays 0.45 m inside the route edge. Marigold Vale uses its own wider bounds and collision checks.
 - A regular jump starts at 8.5 m/s against 22 m/s² gravity with a 160 ms input buffer. Wind pads launch at 10.3 m/s and steer to the ring. Flight converges toward a 2.15 m hover. Terrain sampling, feet, props and warning rings share the same height function. The route boundary keeps children on the islands. Ornamental scenery is decorative.
 - The camera eases higher during a fight. Right-drag or a right stick turns it, the wheel adjusts distance, and C or the right stick button restores it. Selecting the gold arrow returns to a forward view. Spark targets an explicitly selected shadow or the nearest one.
 - Each world uses seeded batches, vertex tint, a sky shader, distance fog, one shadow map and a single buffer of drifting particles. World switches release the previous landscape. The game reuses the renderer and the selected hero. Cooldowns and the damage simulation are independent of display resolution.
-- The game uses one AVIF illustration for the two blessing portraits. Wings, attacks and casting effects are 3D. A rangoli is drawn once on a local canvas for the spell circle. See the [art record](ART.md).
+- The game uses one WebP sky panorama and one AVIF illustration for the two blessing portraits. Wings, attacks and casting effects are 3D. A rangoli is drawn once on a local canvas for the spell circle. See the [art record](ART.md).
 
 ## The two heroes
 

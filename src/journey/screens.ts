@@ -1,3 +1,4 @@
+import { bells } from '../vale/terrain.ts'
 import { icon } from '../art.ts'
 import { heroes, wardrobe } from '../avatar/wardrobe.ts'
 import { helperLooks, type Look } from '../avatar.ts'
@@ -8,6 +9,7 @@ import { blessings, family, powers, realms } from './realms.ts'
 import { count, inDanger, range, type Book, type Quest } from './quest.ts'
 import type { Stage } from './stage.ts'
 
+const touch = matchMedia('(pointer: coarse)')
 const seal = `<svg class="thread-seal" viewBox="0 0 520 116" aria-hidden="true">
 <g fill="none" stroke="currentColor"><path stroke-width="2" d="M10 80Q110 47 212 75Q170 68 163 84Q157 100 206 83Q240 70 259 77Q268 83 291 74Q312 62 343 72T511 75"/>
 <path d="M52 77Q102 69 156 79M367 79Q408 88 456 82"/>
@@ -24,7 +26,8 @@ export function home(book: Book) {
   const started = progress.some((s) => s.stage || s.won || s.gems)
   return `<div class="dusk"></div><div class="opening">
     <h1 aria-label="Chikkapa · The Sky Thread">${seal}<span>Chikkapa</span><small>The Sky Thread</small></h1>
-    <div class="routes">${btn('atlas', started ? 'My adventure' : 'Start adventure', 'play')}
+    <div class="routes">${btn('roam', 'Explore the vale', 'play')}
+    ${btn('atlas', started ? 'My adventure' : 'Story adventure', 'diamond', 'glass')}
     ${btn('closet', 'Wardrobe', 'shirt', 'glass')}
     ${btn('choose', 'Kite Carnival', 'people', 'glass')}</div>
   </div>`
@@ -62,15 +65,25 @@ export function gifts(world: World, choice: number, helper: Helper) {
   ).replace('class="modal"', 'class="modal gift-card"')
 }
 export const rest = (q: Quest) =>
-  modal(
-    'Paused',
-    `
+  q.roam
+    ? modal(
+        'Marigold Vale',
+        `
+<p>Seven bells are hiding in the valley. Walk up to each one for a song. Find them all for a peacock crown!</p>
+<p>Click the ground or use WASD. Right-drag to look, scroll to zoom and press C to reset. G flies or lands. M opens your map. T changes the sky. H hides the buttons.</p>
+<p>R calls ${blessings[q.blessing].name}. F brings ${family[q.helper].name}.</p>
+<p class="pad-only">Left stick to move, right to turn. X to fly, Y for the map, RB to follow the compass.</p>
+${btn('close', 'Keep exploring', 'play')}${btn('home', 'Home', 'home', 'plain')}`,
+      )
+    : modal(
+        'Paused',
+        `
   <p>${q.realm.title} · Stop ${q.stage + 1} of ${q.realm.path.length}</p>
   <p>Tap a shadow or hold J to cast. Jump out of red circles with Space. E costs one mana charge. R uses all three.</p>
   <p>Move with WASD or arrows. Right-drag to look around. Scroll to zoom. C resets the view. F calls ${family[q.helper].name}.</p>
   <p class="pad-only">Left stick to run, right to look. Press the right stick to reset. RB follows the arrow and LB calls your family.</p>
   ${btn('close', 'Keep playing', 'play')}${btn('atlas', 'Worlds & helpers', 'diamond', 'plain')}${btn('home', 'Home', 'home', 'plain')}`,
-  )
+      )
 export function ending(q: Quest, book: Book, world: World, look: Look) {
   const won = realms.filter((r) => book[r.id].won).length
   const next = realms.findIndex((r) => !book[r.id].won)
@@ -83,10 +96,30 @@ export function ending(q: Quest, book: Book, world: World, look: Look) {
   ${btn(next >= 0 ? 'realm:' + next : 'home', next >= 0 ? 'Next world' : 'Home', next >= 0 ? 'play' : 'home')}
   ${btn('closet', 'Try it on', 'shirt', 'glass')}</section>`
 }
-const padKeys: Record<string, string> = { call: 'LB', magic: 'Y', rise: 'B', fire: 'X', leap: 'A' }
+const padKeys: Record<string, string> = {
+  soar: 'X',
+  map: 'Y',
+  dusk: '',
+  call: 'LB',
+  magic: 'Y',
+  rise: 'B',
+  fire: 'X',
+  leap: 'A',
+}
 const ability = (act: string, key: string, label: string, art: string) =>
   `<button data-act="${act}" class="ability" aria-label="${label}"><span>${art}<em></em><kbd class="key">${key}</kbd><kbd class="pad-key">${padKeys[act]}</kbd></span>${label}</button>`
 export function status(q: Quest, world: World, look: Look) {
+  if (q.roam)
+    return `<div id="adventure" class="wandering">
+   <button class="trailhead" data-act="map" aria-label="Map"><span>${icon('map')}</span><div>Marigold Vale<small id="chimes"></small></div><kbd class="key">M</kbd><kbd class="pad-key">Y</kbd></button>
+   <button class="direction" data-act="guide" title="Fly to the next bell">${badge('compass')}<b></b><span></span></button>
+   <div class="kin">${ability('call', 'F', family[q.helper].name, `<img src="${world.photo(helperLooks[q.helper])}" alt="">`)}
+   ${ability('rise', 'R', blessings[q.blessing].name, `<i class="divinity god${q.blessing}"></i>`)}</div>
+   <div class="skills">
+     ${ability('dusk', 'T', 'Sunset', icon('moon'))}
+     ${ability('leap', 'Space', 'Jump', icon('up'))}
+     ${ability('soar', 'G', 'Fly', icon('feather'))}
+   </div><div id="footnote"></div><div id="reveal"></div></div>`
   return `<div id="adventure">
   <div class="vitals">
     <img src="${world.photo(look)}" alt="">
@@ -120,6 +153,43 @@ export function update(q: Quest, stage: Stage) {
     const el = node(sel)
     if (el.textContent !== txt) el.textContent = txt
   }
+  if (q.roam) {
+    write('#chimes', count(q.chimes) + ' / ' + bells.length + ' bells  ·  Map')
+    write('.direction b', q.task)
+    const goal = q.goal
+    node('.direction .sigil').style.transform =
+      'rotate(' + (Math.atan2(goal.x - q.x, q.z - goal.z) + stage.angle) + 'rad)'
+    write('.direction > span:last-child', Math.ceil(range(q, goal)) + ' m')
+    const label = (key: string, title: string, art: string) => {
+      const el = node('[data-act="' + key + '"]')
+      if (el.ariaLabel === title) return
+      el.ariaLabel = title
+      el.lastChild!.textContent = title
+      el.querySelector('svg')!.outerHTML = icon(art)
+    }
+    label('soar', q.soaring ? 'Land' : 'Fly', q.soaring ? 'compass' : 'feather')
+    label('leap', q.soaring ? 'Flap' : 'Jump', 'up')
+    label('dusk', q.evening ? 'Day' : 'Sunset', q.evening ? 'sun' : 'moon')
+    for (const [key, cd] of [
+      ['call', q.familyRest],
+      ['rise', q.giftTime || Math.ceil((90 - q.mana) / 4.5)],
+    ] as const) {
+      write('[data-act="' + key + '"] em', cd ? String(Math.ceil(cd)) : '')
+    }
+    write(
+      '#footnote',
+      q.travelling
+        ? 'Steer to take over'
+        : q.ready
+          ? ''
+          : document.body.classList.contains('gamepad')
+            ? 'X flies   ·   Y opens the map'
+            : touch.matches
+              ? 'Tap to run   ·   Drag to look'
+              : 'WASD to run   ·   Right-drag to look',
+    )
+    return
+  }
   const bar = (key: string, n: number, max: number, label: string) => {
     const m = node(key)
     if (m.ariaValueMax !== String(max)) m.ariaValueMax = String(max)
@@ -143,7 +213,7 @@ export function update(q: Quest, stage: Stage) {
       r.treasures.length,
   )
   write('.direction b', q.task)
-  const goal = q.goal
+  const goal = q.route(q.goal)
   node('.direction .sigil').style.transform =
     'rotate(' + (Math.atan2(goal.x - q.x, q.z - goal.z) + stage.angle) + 'rad)'
   write('.direction > span:last-child', Math.ceil(range(q, goal)) + ' m')

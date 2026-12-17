@@ -158,6 +158,14 @@ function mixer(ctx: AudioContext) {
       muted = silent
       update()
     },
+    discovery(total: number) {
+      if (muted || document.hidden || mode === 'paused') return
+      // Each new bell adds a note. Finding the last one plays the whole tune.
+      const phrase = [0, 3, 5, 7, 10, 7, 12]
+      const part = total === phrase.length ? phrase : phrase.slice(Math.max(0, total - 2), total)
+      duck(part.length * 0.17 + 0.3)
+      part.forEach((key, i) => mallet(master, ctx.currentTime + i * 0.17, key, 0.18))
+    },
     note(index: number) {
       if (muted || document.hidden || mode === 'paused') return
       duck(1.2)
@@ -255,6 +263,9 @@ export const audio = {
   },
   play(cue: Cue) {
     session?.play(cue)
+  },
+  discovery(total: number) {
+    session?.discovery(total)
   },
   note(index: number) {
     session?.note(index)

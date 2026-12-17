@@ -1,3 +1,4 @@
+import { bells, solids, surface } from '../vale/terrain.ts'
 import * as T from 'three'
 import { createAvatar, helperLooks } from '../avatar.ts'
 import { shadow, makeKite } from '../props.ts'
@@ -26,6 +27,9 @@ export class Stage {
   private last?: Quest
   private time = 0
   angle = 0
+  pitch = 0
+  private flightView = 0
+  private chimes = bells.map((_, i) => relic('song', i % 3))
   zoom = 0
   private combatView = 0
   private magic = new Enchantment()
@@ -73,6 +77,11 @@ export class Stage {
     public index: number,
   ) {
     this.land = landscape(realm)
+    if (realm.id === 'marigold') {
+      this.camera.near = 0.22
+      this.camera.far = 550
+    }
+    this.cast.add(...this.chimes)
     this.scene.fog = this.land.fog
     this.scene.add(this.land.group, this.cast, this.shade, this.other, this.kite)
     this.cast.add(this.magic.root)
@@ -103,6 +112,7 @@ export class Stage {
     // Borrowed heroes are kept alive by World. Only free this realm's assets.
     this.friend?.dispose()
     this.land.sun.shadow.dispose()
+    if ('release' in this.land) this.land.release()
     const resources = new Set<{ dispose(): void }>()
     for (const root of [this.cast, this.land.group, this.kite, this.shade, this.other]) {
       root.traverse((o) => {
@@ -145,7 +155,15 @@ export class Stage {
         return
       }
     }
-    if (!q.enemies.length) {
+    if (q.roam) {
+      for (const [i, p] of bells.entries()) {
+        if (hit(p, 1.8, 28) && range(p, q) < 50) {
+          q.visit(i)
+          return
+        }
+      }
+    }
+    if (!q.enemies.length && !q.roam) {
       if (q.nextNote) {
         for (const n of [1, 2, 3]) {
           if (hit(q.bell(n), 1, 35)) {
@@ -195,7 +213,7 @@ export class Stage {
     this.time = 0
     this.last = q
     this.angle = 0
-    this.zoom = this.combatView = 0
+    this.zoom = this.pitch = this.flightView = this.combatView = 0
     this.magic.reset()
     this.friend?.dispose()
     this.friend = createAvatar(helperLooks[q.helper])
@@ -209,7 +227,7 @@ export class Stage {
     const a = this.camera.aspect
     const hero = world.hero.root
     const moving = Math.hypot(q.vx, q.vz) > 0.34
-    const airborne = q.flying || q.lifting > 0
+    const airborne = q.soaring || q.flying || q.lifting > 0
     const base = this.height(q),
       size = 0.72 + T.MathUtils.clamp(this.realm.age - 6, 0, 6) * 0.026
     this.place(hero, q, q.y)
@@ -233,14 +251,48 @@ export class Stage {
     this.shade.scale.setScalar(Math.max(0.36, 1 - q.y * 0.23))
     const cam = this.camera
     cam.clearViewOffset()
-    cam.fov = a < 0.9 ? 60 : 50
+    cam.fov = a < 0.9 ? 60 : q.roam ? 55 : 50
     // A high combat camera keeps the hero, the target, and the ground warning in frame.
     const target = q.combat ? 1 : 0
     this.combatView += (target - this.combatView) * (lowMotion ? 1 : 1 - Math.exp(-dt * 4.5))
-    const distance = (a < 0.9 ? 7.54 : 6.18) + this.zoom + this.combatView * 0.83
-    const up = 3.29 + this.combatView * 1.53 + this.zoom * 0.42
-    const lift = base + q.y * 0.56
-    const viewHeight = up + lift
+    const vale = this.realm.id === 'marigold'
+    const follow = lowMotion ? 1 : 1 - Math.exp(-dt * 4)
+    this.flightView += ((q.soaring ? 1 : 0) - this.flightView) * follow
+    if (q.travelling) {
+      const [view, pitch] = bells[q.target].view
+      const landing = range(q, q.goal) < 18
+      const aim = (landing ? view : Math.atan2(q.x - q.goal.x, q.z - q.goal.z)) - this.angle
+      this.angle += Math.atan2(Math.sin(aim), Math.cos(aim)) * follow
+      this.pitch += ((landing ? pitch : 0) - this.pitch) * follow
+    }
+    let distance =
+      (a < 0.9 ? 7.54 : q.roam ? 5.84 : 6.18) + this.zoom + this.combatView * 0.83 + this.flightView * 2
+    const up =
+      (q.roam ? 2.21 + this.flightView * 2.56 : 3.29) + this.combatView * 1.53 + this.zoom * 0.42
+    const lift = base + q.y * (q.roam ? 1 : 0.56)
+    let viewHeight = up + lift + Math.sin(this.pitch) * distance
+    if (vale) {
+      distance *= Math.cos(this.pitch)
+      for (let d = 0.4; d <= distance; d += 0.4) {
+        const x = q.x + Math.sin(this.angle) * d,
+          z = q.z + Math.cos(this.angle) * d
+        const ground = surface(x, z)
+        if (
+          d >= 2.4 &&
+          solids.some(
+            (s) =>
+              Math.abs(s.x - x) < s.r + 0.24 &&
+              Math.hypot(s.x - x, s.z - z) < s.r + 0.24 &&
+              ground + s.h > lift + 1.4 + ((viewHeight - lift - 1.4) * d) / distance,
+          )
+        ) {
+          distance = d - 0.4
+          viewHeight = Math.max(viewHeight, lift + 2.2)
+          break
+        }
+        viewHeight = Math.max(viewHeight, ground + 0.64)
+      }
+    }
     const desired = new T.Vector3(
       q.x + Math.sin(this.angle) * distance,
       viewHeight,
@@ -248,16 +300,29 @@ export class Stage {
     )
     if (!this.time || cam.position.distanceTo(desired) > 12 || dt <= 0) cam.position.copy(desired)
     else cam.position.lerp(desired, 1 - Math.exp(-dt * 12))
+    if (vale) cam.position.y = Math.max(cam.position.y, surface(cam.position.x, cam.position.z) + 0.42)
     const lookAhead = 2.1 - this.combatView * 0.55
     const uphill = this.realm.landscape === 'summit' ? 0.72 * (1 - this.combatView) : 0
     cam.lookAt(
       q.x - Math.sin(this.angle) * lookAhead,
-      lift + 1.49 - this.combatView * 0.58 + uphill,
+      lift +
+        (q.roam ? 1.94 - 0.12 * this.flightView : 1.49) -
+        this.combatView * 0.58 +
+        uphill -
+        Math.sin(this.pitch) * 1.82,
       q.z - Math.cos(this.angle) * lookAhead,
     )
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
-    this.kite.scale.setScalar(0.39)
+    this.kite.scale.setScalar(q.roam ? 0.26 : 0.39)
+    this.kite.visible = !q.roam || !airborne
+    this.chimes.forEach((chime, i) => {
+      chime.visible = q.roam && !(q.chimes & (1 << i))
+      if (!chime.visible) return
+      this.place(chime, bells[i], 1.34 + 0.23 * Math.sin(3 * t + i))
+      chime.scale.setScalar(1.57)
+      chime.rotation.set(0, this.angle, 0.23 * Math.sin(t * 4 + i))
+    })
     this.kite.position.set(
       q.x + 1.22 * Math.cos(this.angle),
       base + 2.18 + q.y + 0.1 * Math.sin(t * 3),
@@ -340,7 +405,7 @@ export class Stage {
       objective = q.objective
     for (const [k, objects] of Object.entries(this.goalPieces))
       objects.forEach((mesh, i) => {
-        mesh.visible = objective.ritual === k && !q.enemies.length
+        mesh.visible = !q.roam && objective.ritual === k && !q.enemies.length
         if (!mesh.visible) return
         this.place(
           mesh,
@@ -350,7 +415,7 @@ export class Stage {
         mesh.rotation.y = this.angle
         mesh.rotation.z = k === 'song' ? 0.08 * Math.sin(t * 4 + i) : 0
       })
-    this.mark.visible = !q.enemies.length
+    this.mark.visible = !q.roam && !q.enemies.length
     this.place(this.mark, goal, 0.102)
     this.mark.scale.setScalar(1 + 0.1 * Math.sin(t * 5))
     this.pool.visible = this.mark.visible && objective.ritual === 'wind'
@@ -358,11 +423,12 @@ export class Stage {
     this.pool.scale.setScalar(1.32)
     this.place(this.signal, goal, 0.91)
     this.signal.visible = this.mark.visible
+    const next = q.route(goal)
     this.trail.forEach((star, i) => {
-      const d = range(q, goal),
+      const d = range(q, next),
         u = (i + ((t * 2) % 1)) / this.trail.length
-      const p = { x: T.MathUtils.lerp(q.x, goal.x, u), z: T.MathUtils.lerp(q.z, goal.z, u) }
-      star.visible = !q.combat && d * u > 1.4 && d > 1.8
+      const p = { x: T.MathUtils.lerp(q.x, next.x, u), z: T.MathUtils.lerp(q.z, next.z, u) }
+      star.visible = !q.roam && !q.combat && d * u > 1.4 && d > 1.8
       this.place(star, p, 0.29 + Math.sin(t * 3 + i * 0.4) * 0.09)
     })
     this.bolts.forEach((o, i) => {
@@ -422,12 +488,14 @@ export class Stage {
         this.other.position.copy(pair.root.position)
         this.other.position.y += 0.036
       }
+      this.kite.visible = true
       this.kite.position.set(pair ? 0 : 1.28, (pair ? 3.22 : 2.32) + 0.068 * Math.sin(t * 2), -1.3)
       this.kite.rotation.set(0, 0, 0.21 + 0.16 * Math.sin(t))
       this.kite.scale.setScalar(pair ? 0.54 : 0.66)
     }
     this.time = seconds
-    this.land.update(cam, t)
+    this.land.update(cam, t, q?.evening ?? false)
+    if ('preview' in this.land) this.land.preview.intensity = q ? 0 : 1.13
     world.renderer.render(this.scene, cam)
   }
 }

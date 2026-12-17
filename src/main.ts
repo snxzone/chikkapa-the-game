@@ -1,6 +1,9 @@
+import { skyHat, allBells } from './vale/terrain.ts'
 import { heroes } from './avatar/wardrobe.ts'
 import './style.css'
 import './journey/theme.css'
+import './vale/style.css'
+import { mapPanel } from './vale/map.ts'
 import { Quest, readBook, type Event as QuestEvent } from './journey/quest.ts'
 import { realms } from './journey/realms.ts'
 import { Stage } from './journey/stage.ts'
@@ -200,13 +203,16 @@ function music() {
 }
 function open(kind: string) {
   down.clear()
+  ui.classList.remove('hidden-hud')
   overlay = kind
   dialog.innerHTML =
-    kind === 'gifts'
-      ? gifts(world, blessing, kin)
-      : kind === 'pause' && quest
-        ? rest(quest)
-        : popup(kind, party, world, looks, active)
+    kind === 'map' && quest?.roam
+      ? mapPanel(quest)
+      : kind === 'gifts'
+        ? gifts(world, blessing, kin)
+        : kind === 'pause' && quest
+          ? rest(quest)
+          : popup(kind, party, world, looks, active)
   ui.inert = !!kind
   music()
 }
@@ -215,6 +221,7 @@ function close() {
   open('')
 }
 function unlocked(i: number) {
+  if (i === skyHat) return book.marigold.bells === allBells
   if (i === course.rewardHat) return best > 0
   const source = realms.find((r) => r.hat === i)
   return !source || book[source.id].won
@@ -227,6 +234,7 @@ function questCue(e: QuestEvent) {
     reveal(quest)
     audio.play('divine')
   } else if (effect === 'bell') audio.note(e.note! - 1)
+  else if (effect === 'win' && quest.roam && e.note) audio.discovery(e.note)
   else if (effect !== 'hint')
     audio.play(
       effect === 'win'
@@ -283,6 +291,7 @@ function paint() {
       body = results(index, score, total, party, best)
       break
   }
+  ui.classList.remove('hidden-hud')
   ui.innerHTML = tools(muted, playing()) + body
   stamp = ''
   if (round) hudUpdate(world, round, party)
@@ -294,7 +303,8 @@ function show(next: View) {
   view = next
   document.body.dataset.view = view
   if (next !== 'quest' && next !== 'ending') quest = undefined
-  if (['home', 'closet', 'atlas', 'quest', 'ending'].includes(next)) selectStage(chapterId)
+  if (['home', 'closet', 'atlas', 'quest', 'ending'].includes(next))
+    selectStage(next === 'home' || quest?.roam ? 0 : chapterId)
   world.change(next, round)
   if (next === 'home') world.pair(looks[(active + 1) % looks.length])
   world.restoreBows(next === 'story' ? index : next === 'result' ? index + 1 : 3)
@@ -356,6 +366,26 @@ function action(act: string) {
       kin = value as Helper
       open('gifts')
       break
+    case 'roam':
+      close()
+      quest = new Quest(0, active, blessing, kin, book, questCue, save, true)
+      accumulator = 0
+      show('quest')
+      audio.play('go')
+      break
+    case 'map':
+      if (quest?.roam) open('map')
+      break
+    case 'soar':
+      quest?.soar()
+      break
+    case 'dusk':
+      if (quest?.roam) quest.evening = !quest.evening
+      break
+    case 'visit':
+      close()
+      quest?.visit(i)
+      break
     case 'depart':
       close()
       save()
@@ -369,19 +399,25 @@ function action(act: string) {
       quest?.summon()
       break
     case 'guide':
+      if (quest?.roam) {
+        quest.visit(quest.target)
+        break
+      }
       if (quest) {
         quest.go(quest.goal, !!quest.enemies.length)
-        stage!.angle = 0
+        stage!.pitch = stage!.angle = 0
       }
       break
     case 'center':
-      if (stage) stage.angle = stage.zoom = 0
+      if (stage) stage.angle = stage.pitch = stage.zoom = 0
       break
     case 'fire':
-      quest?.fire()
+      if (quest?.roam) action('soar')
+      else quest?.fire()
       break
     case 'magic':
-      quest?.spell()
+      if (quest?.roam) action('map')
+      else quest?.spell()
       break
     case 'rise':
       quest?.spell(true)
@@ -553,6 +589,8 @@ document.addEventListener('click', (e) => {
   else if (e.target === dialog) close()
 })
 document.addEventListener('pointerdown', () => audio.unlock(), { passive: true })
+let tap: { x: number; z: number } | undefined
+let touchY = 0
 let touchX: number | undefined
 canvas.oncontextmenu = (e) => e.preventDefault()
 canvas.onwheel = (e) => {
@@ -562,20 +600,34 @@ canvas.onwheel = (e) => {
 }
 canvas.onpointerdown = (e) => {
   if (overlay) return
-  if (view === 'quest' && quest && e.button === 0) stage!.point(quest, e.clientX, e.clientY)
-  if (view === 'closet' || (view === 'quest' && e.button === 2)) {
+  const pan = view === 'quest' && quest?.roam && e.pointerType === 'touch'
+  if (pan) tap = { x: e.clientX, z: e.clientY }
+  else if (view === 'quest' && quest && e.button === 0) stage!.point(quest, e.clientX, e.clientY)
+  if (view === 'closet' || (view === 'quest' && e.button === 2) || pan) {
     touchX = e.clientX
+    touchY = e.clientY
     canvas.setPointerCapture(e.pointerId)
   }
   if (round) world.point(e.clientX, e.clientY)
 }
-canvas.onpointerup = canvas.onpointercancel = () => (touchX = undefined)
+canvas.onpointerup = canvas.onpointercancel = (e) => {
+  if (tap && e.type === 'pointerup' && !overlay && quest?.roam) stage!.point(quest, tap.x, tap.z)
+  touchX = undefined
+  tap = undefined
+}
 canvas.onpointermove = (e) => {
   if (overlay) return
   if (round) world.point(e.clientX, e.clientY, true)
   if (touchX !== undefined) {
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.z) < 8) return
+    tap = undefined
     if (view === 'closet') world.yaw += (e.clientX - touchX) * 0.015
-    if (view === 'quest') stage!.angle -= (e.clientX - touchX) * 0.008
+    if (view === 'quest') {
+      stage!.angle -= (e.clientX - touchX) * 0.008
+      if (stage!.index === 0)
+        stage!.pitch = Math.max(-0.39, Math.min(0.97, stage!.pitch + (e.clientY - touchY) * 0.005))
+      touchY = e.clientY
+    }
     touchX = e.clientX
   }
 }
@@ -590,6 +642,10 @@ window.addEventListener('keydown', (e) => {
     back()
     return
   }
+  if (e.code === 'KeyM' && quest?.roam && !e.repeat && (!overlay || overlay === 'map')) {
+    open(overlay ? '' : 'map')
+    return
+  }
   if (overlay) {
     if (e.key === 'Enter' && e.target instanceof HTMLInputElement) action('join')
     return
@@ -599,10 +655,13 @@ window.addEventListener('keydown', (e) => {
     if (e.repeat) return
     down.add(e.code)
     if (e.code === 'Space') quest.jump()
-    if (e.code === 'KeyJ') quest.fire()
+    if (e.code === 'KeyJ' && !quest.roam) quest.fire()
     if (e.code === 'KeyE') quest.spell()
     if (e.code === 'KeyR') quest.spell(true)
     if (e.code === 'KeyF') quest.summon()
+    if (e.code === 'KeyG') action('soar')
+    if (e.code === 'KeyT') action('dusk')
+    if (e.code === 'KeyH' && quest.roam) ui.classList.toggle('hidden-hud')
     if (e.code === 'KeyC') action('center')
     if (/^Digit[1-3]$/.test(e.code)) quest.ring(Number(e.key))
     return
@@ -640,7 +699,7 @@ function frame(ts: number) {
       const c = Math.cos(stage.angle),
         s = Math.sin(stage.angle)
       while (accumulator >= STEP) {
-        quest.step(x * c + z * s, z * c - x * s, down.has('KeyJ') || pad.firing)
+        quest.step(x * c + z * s, z * c - x * s, !quest.roam && (down.has('KeyJ') || pad.firing))
         accumulator -= STEP
       }
       if (quest.finished) {

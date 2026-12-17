@@ -39,6 +39,7 @@ export class Scenery {
     }
     const index = geom.getIndex()
     if (index) for (const i of index.array) this.indices.push(offset + i)
+    else for (let i = 0; i < position.count; i++) this.indices.push(offset + i)
   }
 
   orb(p: Point, r: number, color: number) {

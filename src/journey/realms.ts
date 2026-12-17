@@ -1,3 +1,4 @@
+import { surface } from '../vale/terrain.ts'
 // The path goes north (-Z). All coordinates are in game metres.
 export type Place = { x: number; z: number }
 export type Ritual = 'lamp' | 'wind' | 'song' | 'heart'
@@ -39,14 +40,14 @@ export const realms: Realm[] = [
     bend: 2.6,
     path: [
       { x: 1, z: -12, ritual: 'lamp', wisps: 1, line: 'A spark! That’s how we find our way home.' },
-      { x: -4, z: -34, ritual: 'lamp', wisps: 2, line: 'Lights along the path. Just like Diwali!' },
-      { x: 4, z: -58, ritual: 'wind', wisps: 2, line: 'You flew! The cub has my string. Can we help?' },
-      { x: 0, z: -84, ritual: 'heart', wisps: 1, line: 'A kitten was hiding under all that dust!' },
+      { x: -11, z: -41, ritual: 'lamp', wisps: 2, line: 'Lights along the path. Just like Diwali!' },
+      { x: 8, z: -98, ritual: 'wind', wisps: 2, line: 'You flew! The cub has my string. Can we help?' },
+      { x: 0, z: -138, ritual: 'heart', wisps: 1, line: 'A kitten was hiding under all that dust!' },
     ],
     treasures: [
       { x: -6, z: -7 },
-      { x: 7, z: -35 },
-      { x: -7, z: -64 },
+      { x: 19, z: -30 },
+      { x: -21, z: -96 },
     ],
   },
   {
@@ -139,15 +140,18 @@ export const family = {
 export const pathX = (realm: Realm, z: number) => realm.bend * Math.sin(-z * 0.105)
 // Smooth, shallow inclines shared by the walking surface, props, camera and footsteps.
 export function ground(realm: Realm, x: number, z: number) {
+  if (realm.id === 'marigold') return surface(x, z)
   const h = realm.landscape
   return h === 'lake'
     ? 0
     : (h === 'summit' ? -z * 0.088 : -z * 0.018) + Math.sin(z * 0.196) * 0.47 + Math.sin(x * 0.33) * 0.18
 }
 export function halfWidth(realm: Realm, z: number) {
+  if (realm.id === 'marigold') return 124
   if (realm.landscape === 'lake')
     return 11.8 - 8.25 * Math.pow(Math.abs(Math.cos(((z + 2) * Math.PI) / 23.5)), 8)
   if (realm.landscape === 'summit') return 11.7 - 3.1 * Math.cos(z * 0.27)
   return 13.1 + 1.3 * Math.sin(z * 0.31)
 }
-export const mid = (realm: Realm, z: number) => (realm.landscape === 'lake' ? 0 : pathX(realm, z) * 0.5)
+export const mid = (realm: Realm, z: number) =>
+  realm.id === 'marigold' || realm.landscape === 'lake' ? 0 : pathX(realm, z) * 0.5

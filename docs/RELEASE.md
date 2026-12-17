@@ -1,3 +1,43 @@
+# The Sky Thread 0.3.0 · Marigold Vale
+
+**Local laptop playtest · 17 December 2026**
+
+Choose **Explore the vale** on the title screen. The same 248 × 250 m landscape supports peaceful discovery and the first story chapter. The original two later chapters and Kite Carnival remain available. To play offline, build with Node 24 using `npm ci` and `npm run build`, then open `dist/index.html`. For the loopback preview, run `npm run preview` and use [port 4187](http://127.0.0.1:4187/).
+
+## New in the valley
+
+- Fly freely, follow a compass, or pick a destination on a map drawn from the walkable terrain. Walk across a curved bridge, wade in the river and change the light from day to sunset.
+- Visit seven outdoor landmarks. The music builds with each bell. The last note earns a peacock crown for either child. The optional bell collection leaves earlier story checkpoints intact.
+- Look around with the right mouse button or a touch drag. Use the wheel to zoom. C resets the camera. H hides the controls for pictures. Escape brings them back and pauses.
+- The world uses original Three.js scenery and a [compressed sky panorama](ART.md#himalayan-sky-for-marigold-vale). The offline file includes fonts, sound synthesis and licenses. The size limits are 1,600,000 bytes raw and 800,000 bytes compressed. There are no additional runtime downloads.
+
+## Verification
+
+The final `npm run check` passed on macOS using Node 24.19.0 and local Chrome.
+
+| Check | Result |
+| --- | --- |
+| Avatar, simulation and save tests | 31 passed, including flights between all ordered pairs of bells, boundary recovery, the bridge route and earlier saves |
+| Types and packaging | Client and Worker checked. Single HTML file, 1,302,930 bytes raw and 609,396 bytes gzipped |
+| Exploration | Seven arrivals, steering, sky change, hiding the HUD, 390 × 844 map buttons, simulated touch drag and tap, crown unlock and reload |
+| Adventure and Carnival | Three adventure endings, warnings, blessing and helper actions, wardrobe, synthetic gamepad navigation and all three Carnival rounds in solo and two browser contexts |
+| Local room service | Four integration tests passed, including four seats, message validation and host transfer |
+| Offline startup | 535 ms from navigation through the title controls, fonts and two animation frames in the final run. An earlier development run took 1,569 ms |
+| Free flight | Apple M3, Chrome, 1280 × 720, 240 consecutive animation intervals. 60 fps average, median 16.7 ms, 95th percentile 16.8 ms, no intervals over 33 ms |
+| Larger laptop view | In a separate `node tests/laptop.mjs` run, the loopback preview reached the title and two frames in 945 ms. A 1512 × 982 viewport with device scale 2 used a 1922 × 1248 drawing buffer throughout. Each of three 300-interval flight samples averaged 60 fps with a 16.7 ms 95th percentile and no interval over 33 ms |
+
+These timings measure short browser runs using animation callbacks. Hardware, graphics drivers, browser caches and background load affect the results. The Windows build, Steam Deck, physical controllers, real mobile hardware and lower-end graphics have yet to be tested. The bell sequence was exercised in Chrome. No listening test was performed.
+
+The valley is single-player. Landmarks have exteriors only, decorative plants and railings are passable, and the distant mountain skyline is scenery. This is a local source playtest. No new hosted service, store listing, payments or public download release was created.
+
+SHA-256 of the local HTML, also verified at the preview URL
+
+```text
+9bfe869115bd0b27887c1e5162334368fac16a1282a44732e29990c621b7fab7
+```
+
+---
+
 # The Sky Thread 0.2.0
 
 **Local family playtest · 17 December 2026**

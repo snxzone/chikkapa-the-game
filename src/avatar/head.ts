@@ -285,6 +285,22 @@ function animal(p: Part, look: Look) {
 function hatStyle(p: Part, look: Look) {
   const hat = swatch(look, 'hat')
   switch (look.hat) {
+    case 12: {
+      for (let j = 0; j < 19; j++) {
+        const a = (tau * j) / 19
+        p.bead(0.618 * Math.cos(a), 2.032, 0.591 * Math.sin(a), 0.073, gold)
+      }
+      for (let j = -2; j <= 2; j++) {
+        const x = 0.177 * j,
+          y = 2.32 - 0.05 * Math.abs(j),
+          r = -0.3 * j
+        p.ellipsoid([x, y, 0.465], [0.131, 0.29, 0.066], hat, r)
+        p.ellipsoid([x + 0.016 * j, y + 0.095, 0.52], [0.089, 0.121, 0.042], gold, r)
+        p.ellipsoid([x + 0.016 * j, y + 0.097, 0.551], [0.058, 0.074, 0.032], '#213b92', r)
+      }
+      p.star(0, 2.098, 0.641, 0.134, gold)
+      break
+    }
     case 9:
     case 10:
     case 11: {
