@@ -82,5 +82,5 @@ export function tall(look: Look) {
 // Saved separately so siblings can alternate without losing an outfit.
 export const heroes = [
   { name: 'Tara', look: { hero: 0, skin: 1, hair: 7, hat: 1, outfit: 6, gloves: 1, shoes: 6 } },
-  { name: 'Veer', look: { hero: 1, skin: 1, hair: 8, hat: 1, outfit: 7, gloves: 1, shoes: 7 } },
+  { name: 'Tej', look: { hero: 1, skin: 1, hair: 8, hat: 1, outfit: 7, gloves: 1, shoes: 7 } },
 ] satisfies { name: string; look: Look & { hero: number } }[]

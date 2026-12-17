@@ -1,12 +1,12 @@
 # Chikkapa · Kite Carnival
 
-A free, private 3D adventure for a child and their family. Choose Tara or Veer, make an outfit and help Chikkapa the kite find three missing bows. Finish the adventure to earn a wearable Sky bow.
+A free 3D adventure for a child and their family. Choose Tara or Tej, make an outfit and help Chikkapa the kite find three missing bows. Finish the adventure to earn a wearable Sky bow.
 
-![Tara, Veer and Chikkapa in the playable title scene](docs/title.png)
+![Tara, Tej and Chikkapa in the playable title scene](docs/title.png)
 
 ## Play on a laptop
 
-**Solo** · Download [the offline game](https://github.com/snxzone/chikkapa-the-game/releases/download/v0.1.0/Chikkapa-Kite-Carnival.html) from the private release. Open the saved HTML in a desktop browser with WebGL 2. Chrome is the tested browser. You can also open `dist/index.html` after building. There is no game installer or account.
+**Solo** · Download [the offline game](https://github.com/snxzone/chikkapa-the-game/releases/download/v0.1.0/Chikkapa-Kite-Carnival.html) from the v0.1.0 release. Open the saved HTML in a desktop browser with WebGL 2. Chrome is the tested browser. To play as Tej, build from source and open `dist/index.html`. There is no game installer or account.
 
 **Local cousins’ room** · After the setup below, open [the room server](http://127.0.0.1:8787) in two separate windows on this Mac. In each one pick Play, choose a hero, then select With cousins. Create a room in the first window and enter its code in the second. Start in the host window. Everyone chooses a helper and presses Ready before each chapter. Local play supports two to four connections. The server listens only on this machine. Playing from different homes is deferred.
 
@@ -61,10 +61,10 @@ Run the build before individual room or browser tests. The browser test uses ins
 - [Avatar catalog](src/avatar/wardrobe.ts) holds the two playable presets, three helper presets and the wardrobe. The rig, faces and clothes are generated with Three.js.
 - [Simulation](src/carnival.ts) resolves input and contact at 60 fixed steps per second. [World](src/world.ts) handles cameras and rendering. [Sound](src/audio.ts) synthesizes an original tune and effects.
 - [Game flow](src/main.ts) connects [screens](src/screen.ts) and the [room client](src/party.ts). A [local Worker](worker/index.ts) coordinates temporary invite rooms.
-- [Release notes and test scope](docs/RELEASE.md) records what was exercised on this version.
+- [Release notes and test scope](docs/RELEASE.md) records what was exercised in v0.1.0.
 
 ## Privacy and distribution
 
-The source and releases live in the private repository [snxzone/chikkapa-the-game](https://github.com/snxzone/chikkapa-the-game). This version uses original code-built adaptations of two supplied character sheets. No original sheets, personal photos, school identifiers, accounts, chat, payments or game analytics are bundled. Only the local room mode opens a game socket. The offline file works by itself. Treat copies of that file as private family material.
+The source and releases live in the public repository [snxzone/chikkapa-the-game](https://github.com/snxzone/chikkapa-the-game). This version uses original code-built adaptations of two supplied character sheets. No original sheets, personal photos, school identifiers, accounts, chat, payments or game analytics are bundled. Only the local room mode opens a game socket. The offline file works by itself.
 
 Three.js is distributed under its MIT license. Fredoka and Nunito use the SIL Open Font License. The build embeds the upstream notices in the HTML file. These notices cover the libraries and fonts. No public license is granted for the family game.

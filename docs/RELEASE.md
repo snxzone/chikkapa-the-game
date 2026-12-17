@@ -1,8 +1,8 @@
 # Kite Carnival v0.1.0
 
-**Private family playtest · 15 December 2026**
+**Local family playtest · 15 December 2026**
 
-Download **Chikkapa-Kite-Carnival.html** from the release assets and open it in Chrome. Choose Wardrobe to personalize Tara and Veer. Play the adventure to unlock the Sky bow.
+Download **Chikkapa-Kite-Carnival.html** from the release assets and open it in Chrome. Choose Wardrobe to personalize both heroes. Play the adventure to unlock the Sky bow.
 
 ## Included
 
@@ -10,7 +10,7 @@ Download **Chikkapa-Kite-Carnival.html** from the release assets and open it in 
 - One free story map with Star scramble, Flower song and Sky parade.
 - Three reusable family helpers, one flight power and a slow-time power.
 - Original synthesized music, effects, mute, fullscreen, pointer and keyboard controls.
-- Offline solo play in one HTML file. The private source includes a two-to-four-player room server for local testing. Hosting for players in different homes is deferred.
+- Offline solo play in one HTML file. The source includes a two-to-four-player room server for local testing. Hosting for players in different homes is deferred.
 
 ## Verification
 

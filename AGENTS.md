@@ -2,9 +2,9 @@
 
 ## Scope and privacy
 
-- The owner wants a recoverable private GitHub backup of completed work. Work in this checkout and preserve unrelated edits. The intended remote is **snxzone/chikkapa-the-game**, a personal **private** GitHub repository. Never move it into a work organization or change visibility.
-- The current playtest is local. The owner deferred hosted multiplayer. Do not deploy a Worker, open a tunnel, send invitations, publish a site or enable payments without a later request. A private GitHub release is how this project distributes tested builds.
-- Keep original reference sheets, photos, secrets and personal details out of Git, public assets, fixtures and the bundle. Do not commit Downloads paths or use real children’s names in presets. Current character models are private 3D interpretations of supplied art. The helpers are fictional.
+- The owner wants a recoverable GitHub backup of completed work. Work in this checkout and preserve unrelated edits. The intended remote is **snxzone/chikkapa-the-game**, a personal **public** GitHub repository. Never move it into a work organization or change visibility.
+- The current playtest is local. The owner deferred hosted multiplayer. Do not deploy a Worker, open a tunnel, send invitations, publish a site or enable payments without a later request. A GitHub release is how this project distributes tested builds.
+- Keep original reference sheets, photos, secrets and personal details out of Git, public assets, fixtures and the bundle. Do not commit Downloads paths or use real children’s names in presets. Current character models are 3D interpretations of supplied art. The helpers are fictional.
 - Solo should make no network requests. Multiplayer uses the origin's room socket only. Preserve anonymous seats, code-only joining, fixed message types, bounded payloads and no chat or tracking.
 
 ## Develop and verify
@@ -19,7 +19,7 @@
 ## Add a character or wardrobe piece
 
 - Append entries in src/avatar/wardrobe.ts. Never reorder saved options. The client stores two looks by stable preset order in chikkapa.v1. The wire format accepts integer indices 0–31 per slot. If changing either format, migrate saves and update the client, Worker and tests together.
-- A hero has a name, a stable numeric hero index and six slot indices in `heroes`. The first two are Tara and Veer. Play and Wardrobe read this list. The title stages the selected hero and the next one. For a third hero check layout, thumbnails, independent saving, reset and room rendering.
+- A hero has a name, a stable numeric hero index and six slot indices in `heroes`. The first two are Tara and Tej. Play and Wardrobe read this list. The title stages the selected hero and the next one. For a third hero check layout, thumbnails, independent saving, reset and room rendering.
 - Model new clothes in src/avatar/body.ts, hair and hats in src/avatar/head.ts, and articulation in src/avatar.ts. Keep the root at ground level facing +Z. The `tall` predicate selects the reference proportions. Check both body types, all poses, projection crops and the mesh budget in tests/avatar.test.ts. Reuse geometry within the rig and dispose old avatars.
 - For a new helper, update helperLooks, the helper table and Round in src/carnival.ts. Include a cue, a readable hint and a fallback for players who need assistance.
 
@@ -32,5 +32,5 @@
 ## Backup, release and recovery
 
 - Before pushing, verify `git remote -v`, `gh api user --jq .login` and `gh repo view snxzone/chikkapa-the-game --json nameWithOwner,visibility`. Inspect the working diff, explicitly stage intended files, run `git diff --cached --check`, commit and push the working branch. Compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/main` for main, or the matching remote branch. Never force push or include local test data.
-- For a requested release, build and test that exact revision. Use a new annotated version tag, push the tag and attach dist/index.html under the download name Chikkapa-Kite-Carnival.html to the private release. Verify the asset size and SHA-256, remote revision, visibility and clean tree. Avoid replacing historical release files.
+- For a requested release, build and test that exact revision. Use a new annotated version tag, push the tag and attach dist/index.html under the download name Chikkapa-Kite-Carnival.html to the release. Verify the asset size and SHA-256, remote revision, visibility and clean tree. Avoid replacing historical release files.
 - Recovery on a new computer uses `gh repo clone snxzone/chikkapa-the-game`, `npm ci`, then `npm run check`. A release asset can be played without restoring the toolchain. Browser saves, local source references and uncommitted edits are not synced by Git.

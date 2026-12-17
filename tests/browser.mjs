@@ -68,10 +68,10 @@ async function solo() {
   await act(p, 'closet')
   await shot(p, 'wardrobe')
   assert.equal(await button(p, 'hero:0').getAttribute('aria-pressed'), 'true')
-  await act(p, 'hero:1')
+  await p.getByRole('button', { name: 'Tej', exact: true }).click()
   await act(p, 'tab:outfit')
   assert.equal(await button(p, 'wear:7').getAttribute('aria-pressed'), 'true')
-  await shot(p, 'veer')
+  await shot(p, 'tej')
   await act(p, 'hero:0')
   assert.equal(await button(p, 'wear:6').getAttribute('aria-pressed'), 'true')
 

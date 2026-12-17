@@ -1,6 +1,6 @@
 # Chikkapa · Game design
 
-**Private family playtest · v0.1.0 · 15 December 2026**
+**Local family playtest · v0.1.0 · 15 December 2026**
 
 ## The promise
 
@@ -12,7 +12,7 @@ Chikkapa is a small, talkative kite that brings news between islands. Its tail c
 
 | Beat | What the child sees and does | Why it matters |
 | --- | --- | --- |
-| Arrival | Tara and Veer wave beside Chikkapa. Two big choices, Play and Wardrobe. | The character is an invitation to play. |
+| Arrival | Tara and Tej wave beside Chikkapa. Two big choices, Play and Wardrobe. | The character is an invitation to play. |
 | Dress up | Try a frog hood, braids, a kurta and rocket shoes. Spin the model. Change a single choice or roll the dice. Save. | Creative play has no time limit or cost. |
 | A gust | Chikkapa asks for help. Three empty bow symbols show the length of the journey. Pick the face of a helper. | The child knows the goal before the first move. |
 | Sunshine | Collect eight stars in a mango grove. Two float above red rings. Click to leap or jump manually. | Move, jump and find a route. The first bow returns. |
@@ -24,12 +24,12 @@ The target is a 2–5 minute first journey plus as much wardrobe time as the chi
 
 ## The two heroes
 
-Tara and Veer are provisional fictional names for the two children on the supplied turnaround sheets. Each is an animated 3D model built in code. They have no game-stat differences. Choosing a character picks a separate saved wardrobe. The original outfits are always available through **Original**.
+Tara and Tej are fictional names for the two children on the supplied turnaround sheets. Each is an animated 3D model built in code. They have no game-stat differences. Choosing a character picks a separate saved wardrobe. The original outfits are always available through **Original**.
 
 | Hero | Starting silhouette | Details to preserve |
 | --- | --- | --- |
 | Tara | Centre part, two high ponytails, pink collared polo, pleated grey skirt | Hair ties, sleeve stripes, bracelet, grey socks and white strapped trainers |
-| Veer | Swept short hair, blue sports vest and charcoal shorts | White side stripe, double-striped socks, blue trainers and white laces |
+| Tej | Swept short hair, blue sports vest and charcoal shorts | White side stripe, double-striped socks, blue trainers and white laces |
 
 The supplied illustrations set the silhouettes and clothing palette. The game simplifies materials, hair, anatomy and expressions to fit the offline file. Optional props on the model sheets are not part of the starting outfits. The wardrobe has six skin choices, nine hair choices, eight starting hats, eight outfits, six glove settings and eight shoe options. The ninth hat is the earned bow. These are combinable settings. A hat may cover some hair. Each child retains their face and proportions across wardrobe changes. The helpers have a rounder collectible-toy silhouette. The collision rules stay the same.
 
