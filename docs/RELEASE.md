@@ -1,3 +1,46 @@
+# The Sky Thread 0.2.0
+
+**Local family playtest · 17 December 2026**
+
+Build with Node 24 using `npm ci` and `npm run build`, then open `dist/index.html`. The version identifies a tested source revision and local artifact. The historical v0.1.0 release remains available separately. No Steam package or hosted server was published.
+
+## Included
+
+- A three-world solo RPG with two heroes, individual spells, Hanuman and Shiva blessings, three helpers, health and mana, four checkpoints per world, wind rings, bell phrases and three bosses.
+- Nine optional feathers that grant lasting health, level progress from distinct world victories, three new hats and the original shared wardrobe. A world can be revisited without losing its reward.
+- A follow camera with zoom, directional auto-travel, click targeting, keyboard movement and experimental standard gamepad bindings.
+- The original Kite Carnival for solo and local rooms, including the three challenges and Sky bow. The adventure is independent of the room server.
+
+## Verification
+
+The final `npm run check` passed using Node 24 and clean headless Chrome profiles on macOS.
+
+| Check | Result |
+| --- | --- |
+| Avatar, simulation and save tests | 25 passed, including guidance, keyboard completion, damage, dodging, recovery and progression |
+| Client and Worker TypeScript | Passed |
+| Room integration | 4 passed, including four seats, host transfer and message validation |
+| Offline build | 906,264 bytes as one HTML file and 328,551 bytes gzipped, including notices |
+| Adventure browser run | All three endings, both children, helper selection, both blessings, checkpoint reload, earned wardrobe, visible warning and damage |
+| Carnival browser run | All three challenges solo and in two local browser contexts, plus wardrobe persistence and reward |
+| Layout | Desktop at 1280 × 720 and selected views at 390 × 844 |
+| Input | Pointer and keyboard, plus synthetic standard gamepad menu navigation, casting and pause |
+| Frame samples | 60 fps average for the title, adventure and Star scramble over 64 animation intervals per sample |
+
+The frame samples describe short local runs. First contentful paint ranged from 224 to 1,304 ms across the measured loads in the final run. This can include the loading message. The measurements do not establish time to first interaction, sustained performance on other machines or online latency.
+
+## Remaining validation
+
+The worlds are short, directed routes. Family playtesting, a physical controller, physical mobile devices, desktop packaging, Windows and Steam Deck testing, private cross-household play and Steam submission remain future work. See [the design plan](DESIGN.md) and [asset record](ART.md). No telemetry was added.
+
+SHA-256 of the local offline HTML
+
+```
+5407de2db9bca4163eec28a39b69a3b7686e9cc38ad01682a9ec17f7a36cf29a
+```
+
+---
+
 # Kite Carnival v0.1.0
 
 **Local family playtest · 15 December 2026**

@@ -7,7 +7,7 @@ import {
   Matrix3,
   Matrix4,
   Mesh,
-  MeshStandardMaterial,
+  type Material,
   Quaternion,
   SphereGeometry,
   TubeGeometry,
@@ -161,7 +161,7 @@ export class Part {
     this.bead(x, y, z + radius * 0.24, radius * 0.35, '#ffb817')
   }
 
-  mesh(material: MeshStandardMaterial, pivot: Point = [0, 0, 0]) {
+  mesh<M extends Material>(material: M, pivot: Point = [0, 0, 0]) {
     const geo = new BufferGeometry()
     geo.setAttribute('position', new Float32BufferAttribute(this.positions, 3))
     geo.setAttribute('normal', new Float32BufferAttribute(this.normals, 3))

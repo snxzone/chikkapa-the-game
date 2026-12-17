@@ -1,3 +1,4 @@
+import { adventure } from './journey.mjs'
 import { strict as assert } from 'node:assert'
 import { existsSync, mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -43,24 +44,24 @@ const progress = async (p, n) =>
   p.waitForFunction((i) => document.querySelector('#counter')?.textContent.startsWith(i + ' /'), n, {
     timeout: 6000,
   })
+const sample = (p) =>
+  p.evaluate(async () => {
+    const times = []
+    for (let i = 0; i < 65; i++) times.push(await new Promise(requestAnimationFrame))
+    const intervals = times
+      .slice(1)
+      .map((v, i) => v - times[i])
+      .sort((a, b) => a - b)
+    return {
+      initialPaint: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime),
+      averageFPS: Math.round(64000 / (times.at(-1) - times[0])),
+      medianFrameMs: intervals[32],
+      p95FrameMs: intervals[60],
+    }
+  })
 async function solo() {
   const p = await pageFor(pathToFileURL('dist/index.html').href)
-  const sample = () =>
-    p.evaluate(async () => {
-      const times = []
-      for (let i = 0; i < 65; i++) times.push(await new Promise(requestAnimationFrame))
-      const intervals = times
-        .slice(1)
-        .map((v, i) => v - times[i])
-        .sort((a, b) => a - b)
-      return {
-        initialPaint: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime),
-        averageFPS: Math.round(64000 / (times.at(-1) - times[0])),
-        medianFrameMs: intervals[32],
-        p95FrameMs: intervals[60],
-      }
-    })
-  console.log('Title, local Chrome at 1280x720', await sample())
+  console.log('Title, local Chrome at 1280x720', await sample(p))
   await shot(p, 'title')
   await act(p, 'help')
   await p.getByText('Got it').click()
@@ -104,7 +105,7 @@ async function solo() {
   await act(p, 'pause')
   await act(p, 'retry')
   await shot(p, 'stars')
-  console.log('Star scramble, local Chrome at 1280x720', await sample())
+  console.log('Star scramble, local Chrome at 1280x720', await sample(p))
   await p.keyboard.press('Space')
   // Project star positions using the public orthographic course dimensions.
   for (let i = 0; i < stars.length; i++) {
@@ -224,8 +225,17 @@ async function multiplayer() {
   await b.close()
 }
 try {
-  if (!process.env.ROOMS_ONLY) await solo()
-  if (!process.env.SOLO_ONLY) await multiplayer()
+  if (!process.env.ROOMS_ONLY) {
+    if (!process.env.JOURNEY_ONLY) await solo()
+    await adventure(await pageFor(pathToFileURL('dist/index.html').href), {
+      button,
+      act,
+      shot,
+      at,
+      sample,
+    })
+  }
+  if (!process.env.SOLO_ONLY && !process.env.JOURNEY_ONLY) await multiplayer()
   assert.deepEqual(errors, [])
 } catch (e) {
   await Promise.all(

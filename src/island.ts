@@ -17,7 +17,7 @@ const onRim = (a: number, y = 0, r = 9.45): Point => [Math.sin(a) * r, y, -Math.
 
 // Color the underside of each piece in the mesh itself. The fixed scenery
 // shares a material, with separate batches for the ground and shadow casters.
-class Scenery {
+export class Scenery {
   private positions: number[] = []
   private normals: number[] = []
   private colors: number[] = []

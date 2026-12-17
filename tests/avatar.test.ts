@@ -6,7 +6,7 @@ import { Box3, Group, Mesh } from 'three'
 import { createAvatar, defaultLook, helperLooks, wardrobe, type Look, type Pose } from '../src/avatar.ts'
 
 const slots = Object.keys(wardrobe) as (keyof Look)[]
-const poses: Pose[] = ['idle', 'run', 'jump', 'wave', 'win', 'fly']
+const poses: Pose[] = ['idle', 'run', 'jump', 'wave', 'win', 'fly', 'cast']
 
 test('every wardrobe choice changes the generated doll and every preset uses valid slots', () => {
   for (const slot of slots) {

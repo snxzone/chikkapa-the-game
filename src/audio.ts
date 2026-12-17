@@ -22,8 +22,21 @@ const scale = [0, 2, 4, 7, 9, 12, 14]
 const bass = [-12, -12, -17, -12, -15, -17, -17, -12, -15, -17, -10, -12, -12, -15, -17, -12]
 const pitch = (key: number) => 293.665 * 2 ** (key / 12)
 
-type Mode = 'menu' | 'play' | 'paused' | 'win'
-type Cue = 'tap' | 'jump' | 'star' | 'oops' | 'summon' | 'win' | 'dress' | 'go' | 'ring'
+type Mode = 'menu' | 'play' | 'paused' | 'win' | 'quest'
+type Cue =
+  | 'tap'
+  | 'jump'
+  | 'star'
+  | 'oops'
+  | 'summon'
+  | 'win'
+  | 'dress'
+  | 'go'
+  | 'ring'
+  | 'impact'
+  | 'thud'
+  | 'spell'
+  | 'divine'
 
 function mixer(ctx: AudioContext) {
   const master = ctx.createGain()
@@ -76,13 +89,13 @@ function mixer(ctx: AudioContext) {
   // ahead, so a slow frame cannot bunch notes together or delay jump sounds.
   function schedule() {
     const now = ctx.currentTime
-    const tick = 30 / (mode === 'play' ? 121 : 106)
+    const tick = 30 / (mode === 'play' ? 121 : mode === 'quest' ? 91 : 106)
     if (next < now) next = now + 0.035
     while (next < now + 0.2) {
       const bar = Math.floor(step / 8) % tune.length
       const slot = step % 8
       const t = next + (slot % 2 ? 0.03 : 0)
-      const root = bass[bar]
+      const root = mode === 'quest' ? (bar % 4 === 3 ? -17 : -12) : bass[bar]
       const part = tune[bar]
       const rest = step % 256 >= 192
       const lead = part[slot]
@@ -95,8 +108,8 @@ function mixer(ctx: AudioContext) {
         mallet(music, t, slot === 3 ? 7 : 4, 0.022)
       }
       if (!rest && lead !== '-') {
-        const key = scale[Number(lead)]
-        if ((bar + Math.floor(step / 128) * 2) % 4 >= 2) {
+        const key = (mode === 'quest' ? [0, 3, 5, 7, 10, 12, 15] : scale)[Number(lead)]
+        if (mode === 'quest' || (bar + Math.floor(step / 128) * 2) % 4 >= 2) {
           const held = part[slot + 1] === '-' ? 3.3 : 1.75
           flute(t, key, tick * held)
         } else {
@@ -156,6 +169,22 @@ function mixer(ctx: AudioContext) {
       const chime = (keys: number[], spacing: number) =>
         keys.forEach((key, i) => mallet(master, now + i * spacing, key, 0.14))
       switch (cue) {
+        case 'thud':
+          tone(master, now, 141, 0.36, 0.112, 52)
+          break
+        case 'impact':
+          tone(master, now, 755, 0.19, 0.082, 206, 'triangle')
+          mallet(master, now + 0.04, 12, 0.074)
+          break
+        case 'divine':
+        case 'spell':
+          duck(cue === 'divine' ? 1.65 : 0.4)
+          chime(cue === 'divine' ? [0, 7, 12, 14, 19, 24, 26, 31] : [7, 14, 19], 0.058)
+          tone(master, now, 76, 1.35, 0.18, 152, 'triangle')
+          if (cue === 'divine')
+            for (const key of [-24, -17, -12, 0, 7])
+              tone(master, now + 0.26, pitch(key), 2.8, 0.069, pitch(key) * 1.003, 'sine', 0.31)
+          break
         case 'tap':
           if (now - lastTap > 0.04) tone(master, now, 520, 0.085, 0.09, 730)
           lastTap = now

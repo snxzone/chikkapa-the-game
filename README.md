@@ -1,70 +1,80 @@
-# Chikkapa · Kite Carnival
+# Chikkapa · The Sky Thread
 
-A free 3D adventure for a child and their family. Choose Tara or Tej, make an outfit and help Chikkapa the kite find three missing bows. Finish the adventure to earn a wearable Sky bow.
+A small family action RPG for the browser. A kite tugs at the thread Nani tied to your cradle. Follow it through three Indian fantasy worlds as Tara or Tej, from age six to ten. Find the creature behind each shadow and bring a piece of the story back to the wardrobe.
 
-![Tara, Tej and Chikkapa in the playable title scene](docs/title.png)
+![The live title screen with Tara, Tej and Chikkapa](docs/title.png)
+
+**0.2.0 is a local playtest.** The new adventure is single-player. The original **Kite Carnival** is also available from the title screen, with solo play and local rooms for two to four players. The [older v0.1.0 download](https://github.com/snxzone/chikkapa-the-game/releases/tag/v0.1.0) contains the original carnival only.
 
 ## Play on a laptop
 
-**Solo** · Download [the offline game](https://github.com/snxzone/chikkapa-the-game/releases/download/v0.1.0/Chikkapa-Kite-Carnival.html) from the v0.1.0 release. Open the saved HTML in a desktop browser with WebGL 2. Chrome is the tested browser. To play as Tej, build from source and open `dist/index.html`. There is no game installer or account.
-
-**Local cousins’ room** · After the setup below, open [the room server](http://127.0.0.1:8787) in two separate windows on this Mac. In each one pick Play, choose a hero, then select With cousins. Create a room in the first window and enter its code in the second. Start in the host window. Everyone chooses a helper and presses Ready before each chapter. Local play supports two to four connections. The server listens only on this machine. Playing from different homes is deferred.
-
-### How to play
-
-1. Select **Wardrobe**. Pick either child, change skin, hair, hats, clothes, gloves and shoes, then drag the model to turn it. **Original** restores that child's reference outfit. **Save** keeps both looks and selects the child you were editing. The × button discards the current edits.
-2. Select **Play**, a character, then **Just me**. Choose a family helper and press **Let’s go!**
-3. Click stars to run and jump. Click the numbered flowers in the displayed order. Point up or down to fly through rings. Misses are safe. The course keeps offering more rings.
-4. Press **F** or click the purple button to call your helper. Papa increases reach, Mama slows time, and Nani guides you when you let go. For a first playthrough, try Nani.
-5. Collect all three bows. Go home and open Hats to put on the Sky bow.
-
-| Control | Action |
-| --- | --- |
-| Mouse or touch | Target a star or flower, steer in the sky, dress and rotate the player |
-| Arrows or WASD | Run, or steer vertically in flight |
-| Space | Jump on the island |
-| 1–4 | Select a flower |
-| F | Summon your chosen helper |
-| Escape | Close a dialog or open the race menu. Solo pauses. Multiplayer continues. |
-
-The game stores both outfits, the last hero, mute and best score in this browser. The Sky bow is unlocked by a completed adventure. Switching browser profiles, moving the offline file or clearing site data may start a fresh save. These saves are independent of the GitHub code backup.
-
-## Start from source
-
-Use Node 24 and npm. From this directory run the following commands.
+Use Node 24 and npm in this checkout. Build once, then open **dist/index.html** directly in a WebGL 2 desktop browser. Chrome on macOS is the tested browser. The game, art, fonts, sound and licenses travel together in that file.
 
 ```sh
 npm ci
 npm run build
-npm run dev:rooms
 ```
 
-The local room server serves the **last build** at http://127.0.0.1:8787. Rebuild after editing. For rapid solo development use `npm run dev` at http://127.0.0.1:5187. Stop either foreground process with Ctrl+C. Neither command publishes the game.
+1. Open **Wardrobe**. Each hero keeps a separate look. Pick skin, hair, hats, clothes, gloves and shoes. Drag to turn, use **Original** for the reference outfit, then **Save**. The × discards edits.
+2. Pick **Start adventure → Marigold Vale → Tara → Begin story**. Choose **Hanuman** and **Nani**, then **Let’s go!** All three worlds are open. You can return to any of them.
+3. **Tap a shadow once** to run up and keep casting. Step out of red circles or jump just before a hit. After the shadows clear, click the gold arrow at the top to follow the thread to the next goal. Press **F** for Nani if you get stuck.
+4. Light the diyas, ride the wind pads and play the glowing bells in order. A wrong note keeps your progress. After the final shadow, reach for the heart. Choose **Try it on** to wear your prize.
+5. Find the peacock feathers off the path. Each adds three permanent health points. Each different world you finish adds one level. If your red bar empties, Nani catches you and you continue from the last stop.
 
-### Verify a change
+![Tara using Hanuman’s Wind flight in Marigold Vale](docs/flight.jpg)
+
+### Adventure controls
+
+| Action | Mouse or keyboard | Standard controller, experimental |
+| --- | --- | --- |
+| Run | Click the ground, WASD or arrows | Left stick |
+| Look around | Right-drag, wheel to zoom, C to reset | Right stick, press to reset |
+| Approach the goal | Click the gold arrow | RB |
+| Spark | Tap a shadow or hold J. Hits refill mana. | Hold X |
+| Jump | Space | A |
+| Hero spell | E spends one blue segment. Tara heals, Tej stuns. | Y |
+| Blessing | R spends all three segments. Hanuman grants flight and protection. Shiva restores health and stops the shadows. | B |
+| Call family | F. Nani guides, Papa shields, Mama restores health and mana. | LB |
+| Play bells | Tap the glowing number, press 1–3 or step up to the matching bell | Walk to the bell or use RB |
+| Pause | Escape | Menu |
+
+The round action icons also work by click or tap. With a standard gamepad use the D-pad to cycle menus, A to choose and B to go back. The controller bindings were exercised using simulated input. Keep a keyboard and mouse handy for the Carnival.
+
+### Kite Carnival
+
+Choose **Kite Carnival → a hero → Just me**. Collect stars, repeat a flower song and steer through hoops. Click to move, use 1–4 for flowers, or point up and down in flight. Press **F** for a helper. Papa increases reach, Mama slows time and Nani guides you when you release the controls. Finish to unlock the Sky bow.
+
+For a local multiplayer test run `npm run dev:rooms` after building. Open [the room server](http://127.0.0.1:8787) in two windows on the same machine. Choose **Kite Carnival → a hero → With cousins**. Create a room in one window and enter its code in the other. The host starts the race. Each player picks a helper and presses **Ready** before each chapter. The race continues if one player opens their menu. Hosting for different homes remains deferred.
+
+### Saves
+
+Outfits, hero, sound, Carnival score, adventure world, blessing, helper, completed stops and feather finds are saved in this browser under `chikkapa.v1`. The two heroes share adventure progress. Completing a world unlocks its hat and resets that route for a replay. Earlier wardrobes stay usable. An unfinished fight restarts at the most recent checkpoint. Clearing browser data, moving the offline file or switching browser profiles or origins can start a fresh save. GitHub backs up the project source. Your browser saves stay on the computer.
+
+## Develop and verify
+
+For rapid solo editing use `npm run dev` at [the local preview](http://127.0.0.1:5187). The room server uses the last build. Stop either foreground process with Ctrl+C. Both bind to loopback.
 
 | Command | Coverage |
 | --- | --- |
-| `npm test` | Avatar geometry, outfits, poses, movement, jump, scoring, input and powers |
-| `npm run build` | Client and Worker TypeScript, offline bundling, third-party notices, size limits |
-| `npm run test:rooms` | Real local WebSockets, four seats, round logic, departure and input validation |
-| `npm run test:browser` | Offline and two independent browser sessions from title through the finale. Writes screenshots to ignored test-results |
-| `npm run check` | All of the above in order |
+| `npm test` | Hero geometry, poses, movement, damage, saves, spells, puzzles, guided and keyboard-only completion, Carnival scoring |
+| `npm run build` | Client and Worker types, offline bundling, third-party notices, raw and gzip limits |
+| `npm run test:rooms` | Local WebSockets, four seats, host transfer and input validation |
+| `JOURNEY_ONLY=1 npm run test:browser` | Play all three worlds from the built file, including reloads, rewards and virtual gamepad input |
+| `npm run test:browser` | Adventure, solo Carnival, two separate room players and 390 × 844 layout checks |
+| `npm run check` | All suites and the build in sequence |
 
-Run the build before individual room or browser tests. The browser test uses installed Chrome on macOS. If Chrome is unavailable, install the Playwright browser once with `npx playwright install chromium`. Fresh browser profiles keep your own saves untouched.
+Run the build before individual room or browser tests. Tests use fresh profiles and save screenshots in ignored `test-results`. Install Playwright Chromium with `npx playwright install chromium` if local Chrome is unavailable.
 
-## How the pieces fit
+## Make a new story
 
-- [Game design, roadmap and technology decisions](docs/DESIGN.md) covers the family playtest, movement, scoring and future ₹99 map idea.
-- [Contributor instructions](AGENTS.md) covers safe editing, adding characters, maps, release checks and recovery.
-- [Map data](src/maps/kite.ts) holds star positions, notes, hoop heights, instructions and scoring allowances.
-- [Avatar catalog](src/avatar/wardrobe.ts) holds the two playable presets, three helper presets and the wardrobe. The rig, faces and clothes are generated with Three.js.
-- [Simulation](src/carnival.ts) resolves input and contact at 60 fixed steps per second. [World](src/world.ts) handles cameras and rendering. [Sound](src/audio.ts) synthesizes an original tune and effects.
-- [Game flow](src/main.ts) connects [screens](src/screen.ts) and the [room client](src/party.ts). A [local Worker](worker/index.ts) coordinates temporary invite rooms.
-- [Release notes and test scope](docs/RELEASE.md) records what was exercised in v0.1.0.
+- Start with [the chapter template](docs/STORY.md). Copy the prompts, write a few lines together and decide what the child does to help.
+- [Game design](docs/DESIGN.md) explains movement, pacing, combat, family assists, room boundaries and the Steam playtest plan.
+- [World catalog](src/journey/realms.ts) defines stories, rewards, terrain and encounters. [Quest](src/journey/quest.ts) runs the fixed-step rules. [Stage](src/journey/stage.ts) draws the current scene.
+- [Wardrobe](src/avatar/wardrobe.ts) defines the two presets, three helpers and six slots. [Carnival](src/carnival.ts) and its [map](src/maps/kite.ts) run the party mode.
+- [Contributor instructions](AGENTS.md) cover extending, testing, backing up and recovering this repository. See [playtest notes](docs/RELEASE.md) and the [art record](docs/ART.md).
 
 ## Privacy and distribution
 
-The source and releases live in the public repository [snxzone/chikkapa-the-game](https://github.com/snxzone/chikkapa-the-game). This version uses original code-built adaptations of two supplied character sheets. No original sheets, personal photos, school identifiers, accounts, chat, payments or game analytics are bundled. Only the local room mode opens a game socket. The offline file works by itself.
+The repository is public at [snxzone/chikkapa-the-game](https://github.com/snxzone/chikkapa-the-game). The source contains stylised 3D adaptations of two supplied designs and a pre-generated illustration of the two blessings. Original character sheets, personal photos and private references stay outside the project. Helpers are fictional. The offline game works without accounts, chat, payments, external downloads or tracking. Local room play uses the origin’s room socket.
 
-Three.js is distributed under its MIT license. Fredoka and Nunito use the SIL Open Font License. The build embeds the upstream notices in the HTML file. These notices cover the libraries and fonts. No public license is granted for the family game.
+Three.js is distributed under its MIT license. Fredoka and Nunito use the SIL Open Font License. Their notices are embedded in the HTML. No public license is granted for the game itself.

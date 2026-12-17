@@ -6,7 +6,7 @@ import { tall, type Look } from './avatar/wardrobe.ts'
 
 export { defaultLook, helperLooks, wardrobe, type Item, type Look } from './avatar/wardrobe.ts'
 
-export type Pose = 'idle' | 'run' | 'jump' | 'wave' | 'win' | 'fly'
+export type Pose = 'idle' | 'run' | 'jump' | 'wave' | 'win' | 'fly' | 'cast'
 
 /** The root belongs to the caller. Local Y=0 is the floor, +Z is forward. */
 export function createAvatar(look: Look) {
@@ -34,7 +34,7 @@ export function createAvatar(look: Look) {
     )
     eye.rotation.y = side * (openFace ? 0.313 : 0.207)
     if (child) {
-      eye.scale.set(0.9, 1, 0.48)
+      eye.scale.set(0.96, 1, 0.51)
       if (openFace) eye.rotation.x = -0.07
     }
     head.add(eye)
@@ -75,10 +75,10 @@ export function createAvatar(look: Look) {
     previousTime = seconds
     const hop = win ? 0.22 * Math.abs(Math.sin(5.4 * seconds)) : 0
     const blink = Math.abs(((seconds + 0.85) % 3.87) - 2.6)
-    for (const eye of eyes) eye.scale.y = Math.max(0.055, Math.min(1, blink / 0.084))
+    for (const eye of eyes) eye.scale.y = (child ? 1.1 : 1) * Math.max(0.055, Math.min(1, blink / 0.084))
     torso.position.y = hip - 0.491 * bodyHeight + hop + (run ? 0.053 * swing ** 2 : sway * 0.012)
     torso.rotation.x = run ? 0.108 : pose === 'fly' ? 0.16 : 0
-    torso.rotation.y = run ? swing * 0.117 : 0.04 * sway
+    torso.rotation.y = pose === 'cast' ? -0.42 : run ? swing * 0.117 : 0.04 * sway
     head.rotation.x = run ? -0.088 : -0.024 + 0.016 * Math.cos(3.3 * seconds)
     head.rotation.z = (wave ? 0.104 : 0) + (run ? 0.024 * swing : 0.045 * sway)
     head.rotation.y = 0.058 * Math.sin(1.72 * seconds)
@@ -91,7 +91,11 @@ export function createAvatar(look: Look) {
       const raised = lifted[i]!
       const rest = air ? 1.525 + 0.09 * sway : (child ? 0.355 : 0.417) + sway * 0.052
       const lift = rest + ((child ? 2.325 : 2.17) + 0.245 * Math.sin(9.2 * seconds) - rest) * raised
-      arm.rotation.set(run ? s * swing * 0.924 : -0.137 + 0.563 * raised, 0, s * lift)
+      arm.rotation.set(
+        pose === 'cast' ? (s === 1 ? -1.74 : -0.77) : run ? s * swing * 0.924 : -0.137 + 0.563 * raised,
+        0,
+        s * lift,
+      )
       const skirt = look.outfit === 6
       leg.rotation.x = run ? -s * swing * (skirt ? 0.47 : 0.767) : air ? s * (skirt ? 0.396 : 0.525) : 0
       leg.rotation.y = s * 0.123

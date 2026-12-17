@@ -1,7 +1,7 @@
 import { heroes } from './avatar/wardrobe.ts'
-import { icon, logo, bows } from './art.ts'
+import { icon, bows } from './art.ts'
 import { helperLooks, wardrobe, type Look } from './avatar.ts'
-import { course, helpers, chapter, type Helper, type Round, petals, phrases } from './carnival.ts'
+import { helpers, chapter, type Helper, type Round, petals, phrases } from './carnival.ts'
 import { players, slots, type Party } from './party.ts'
 import type { World } from './world.ts'
 
@@ -13,9 +13,9 @@ export const btn = (act: string, label: string, i = '', color = 'sun', disabled 
 export const circle = (act: string, label: string, i = act) =>
   `<button data-act="${act}" class="circle" title="${label}" aria-label="${label}">${icon(i)}</button>`
 const back = (act = 'home') => '<div class="back">' + circle(act, 'Go back', 'back') + '</div>'
-const help = `<p>Rescue Chikkapa’s three kite bows. Dress up any time before you start.</p>
-<p>Click a star or flower to run to it. Use the arrow keys or WASD to move. Space makes you jump.</p>
-<p>Press F for family help. In the sky, point up or down to steer.</p>`
+const help = `<p><strong>The Sky Thread</strong> · Click the gold arrow to travel. Tap a shadow to keep firing sparks. Red circles mean jump or move!</p>
+<p>Use WASD or arrows to move, Space to jump and J for Spark. E spends one blue charge. R calls a blessing with all three. F brings family help. Drag with the right mouse button to look around. C faces the path.</p>
+<p><strong>Kite Carnival</strong> · Click stars and flowers, then point to fly. F calls a helper. Play alone or race in a local room.</p>`
 export function tools(muted: boolean, playing = false) {
   return (
     '<div class="tools">' +
@@ -29,13 +29,11 @@ export function tools(muted: boolean, playing = false) {
     '</div>'
   )
 }
-export const home = () =>
-  `<div class="title">${logo}<div class="actions">${btn('choose', 'Play', 'play')}${btn('closet', 'Wardrobe', 'shirt', 'violet')}</div></div>`
 export const modal = (title: string, body: string) =>
   `<section role="dialog" aria-modal="true" aria-label="${title}" class="modal"><button class="dismiss" data-act="close" aria-label="Close">${icon('close')}</button><h2>${title}</h2>${body}</section>`
 export const connected =
   location.protocol !== 'file:' && !(import.meta.env.DEV || location.port === '4187')
-function selector(world: World, looks: Look[], active: number) {
+export function selector(world: World, looks: Look[], active: number) {
   return (
     '<div class="pick">' +
     looks
@@ -92,7 +90,7 @@ export function closet(
   world: World,
   look: Look,
   key: keyof Look,
-  unlocked: boolean,
+  unlocked: (index: number) => boolean,
   looks: Look[],
   active: number,
 ) {
@@ -103,7 +101,7 @@ export function closet(
     .join('')
   const items = wardrobe[key]
     .map(({ name, color }, i) => {
-      if (key === 'hat' && i === course.rewardHat && !unlocked) return ''
+      if (key === 'hat' && !unlocked(i)) return ''
       const model = { ...look, [key]: i }
       if (key === 'hair') model.hat = 1
       const crop =
@@ -125,7 +123,7 @@ export function closet(
     .join('')
   return `<section class="panel dressing"><div class="spread"><h2>Wardrobe</h2>${circle('cancel', 'Cancel', 'close')}</div>
   <div class="profile">${selector(world, looks, active)}<button data-act="original" class="tag" title="Restore this hero’s starting look">${icon('retry')}Original</button></div>
-  <div class="tabs">${tabs}</div><div class="items ${(key === 'hat' && unlocked) || key === 'hair' ? 'earned' : ''}">${items}</div>
+  <div class="tabs">${tabs}</div><div class="items ${(key === 'hat' && wardrobe.hat.filter((_, i) => unlocked(i)).length > 8) || key === 'hair' ? 'earned' : ''}">${items}</div>
   <div class="spread">${btn('shuffle', 'Mix it up', 'random', 'violet')}${btn('save', 'Save', 'ok')}</div></section><div class="turn">${circle('turn', 'Turn around', 'retry')}<span>Drag to spin</span></div>`
 }
 export function story(world: World, index: number, helper: Helper, party: Party) {

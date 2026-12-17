@@ -1,5 +1,11 @@
 import { heroes } from './avatar/wardrobe.ts'
 import './style.css'
+import './journey/theme.css'
+import { Quest, readBook, type Event as QuestEvent } from './journey/quest.ts'
+import { realms } from './journey/realms.ts'
+import { Stage } from './journey/stage.ts'
+import { Controller } from './journey/controller.ts'
+import { atlas, ending, gifts, home, rest, reveal, status, update } from './journey/screens.ts'
 import { World, type View } from './world.ts'
 import { wardrobe, type Look } from './avatar.ts'
 import { course, Round, STEP, chapter, phrases, petals, type Helper, type Cue } from './carnival.ts'
@@ -8,7 +14,6 @@ import { invite, Party, safeLook, slots } from './party.ts'
 import {
   closet,
   dialog,
-  home,
   hud,
   hudUpdate,
   lobby,
@@ -31,6 +36,20 @@ function read() {
   }
 }
 const prefs = read()
+const book = readBook(prefs.book)
+let chapterId = Math.max(
+  0,
+  realms.findIndex((r) => r.id === prefs.realm),
+)
+let blessing = prefs.blessing === 1 ? 1 : 0
+let kin: Helper = prefs.kin === 'mama' || prefs.kin === 'papa' ? prefs.kin : 'nani'
+let quest: Quest | undefined
+let stage: Stage | undefined
+function selectStage(i: number) {
+  if (stage?.index === i) return
+  stage?.dispose()
+  stage = new Stage(realms[i], i)
+}
 let active = Number.isInteger(prefs.active) && heroes[prefs.active] ? Number(prefs.active) : 0
 let looks = heroes.map((hero, i) => ({ ...safeLook(prefs.looks?.[i] ?? hero.look), hero: i }))
 let look = looks[active]
@@ -42,7 +61,10 @@ let muted = prefs.muted === true
 let best = Number.isInteger(prefs.best) ? prefs.best : 0
 function save() {
   try {
-    localStorage.setItem(storage, JSON.stringify({ looks, active, muted, best }))
+    localStorage.setItem(
+      storage,
+      JSON.stringify({ looks, active, muted, best, book, realm: realms[chapterId].id, blessing, kin }),
+    )
   } catch {
     toast('Saved for this visit only')
   }
@@ -71,6 +93,7 @@ let reported = false,
 let drawSum = 0,
   drawFrames = 0
 const down = new Set<string>()
+const pad = new Controller()
 const party = new Party(
   (room, old) => {
     if (room.phase !== old?.phase) close()
@@ -110,7 +133,7 @@ function toast(text: string) {
   void msg.offsetWidth
   msg.className = 'show'
   clearTimeout(toastHandle)
-  toastHandle = window.setTimeout(() => (msg.className = ''), 1800)
+  toastHandle = window.setTimeout(() => (msg.className = ''), view === 'quest' ? 2700 : 1800)
 }
 function burst(x: number, y: number, count = 13) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -164,13 +187,26 @@ function listen() {
 }
 function music() {
   audio.mode(
-    overlay === 'pause' ? 'paused' : view === 'result' ? 'win' : view === 'play' ? 'play' : 'menu',
+    overlay === 'pause'
+      ? 'paused'
+      : view === 'result' || view === 'ending'
+        ? 'win'
+        : view === 'quest'
+          ? 'quest'
+          : view === 'play'
+            ? 'play'
+            : 'menu',
   )
 }
 function open(kind: string) {
   down.clear()
   overlay = kind
-  dialog.innerHTML = popup(kind, party, world, looks, active)
+  dialog.innerHTML =
+    kind === 'gifts'
+      ? gifts(world, blessing, kin)
+      : kind === 'pause' && quest
+        ? rest(quest)
+        : popup(kind, party, world, looks, active)
   ui.inert = !!kind
   music()
 }
@@ -178,14 +214,61 @@ function close() {
   if (overlay === 'pending' && !party.room) party.exit()
   open('')
 }
+function unlocked(i: number) {
+  if (i === course.rewardHat) return best > 0
+  const source = realms.find((r) => r.hat === i)
+  return !source || book[source.id].won
+}
+function questCue(e: QuestEvent) {
+  if (!quest || !stage) return
+  stage.event(e, quest)
+  const effect = e.effect
+  if (effect === 'rise' || effect === 'ice') {
+    reveal(quest)
+    audio.play('divine')
+  } else if (effect === 'bell') audio.note(e.note! - 1)
+  else if (effect !== 'hint')
+    audio.play(
+      effect === 'win'
+        ? 'ring'
+        : effect === 'jump'
+          ? 'jump'
+          : effect === 'hurt'
+            ? 'oops'
+            : effect === 'call'
+              ? 'summon'
+              : effect === 'spark'
+                ? 'impact'
+                : effect === 'danger'
+                  ? 'thud'
+                  : effect === 'bloom' || effect === 'storm'
+                    ? 'spell'
+                    : 'star',
+    )
+  if (e.text && effect !== 'rise' && effect !== 'ice') toast(e.text)
+  if (effect === 'loot' || effect === 'win' || effect === 'spark') {
+    const p = stage.project(e, 1)
+    if (p.visible) burst(p.x, p.y, effect === 'spark' ? 5 : 13)
+  }
+}
+const playing = () => view === 'play' || view === 'quest'
 function paint() {
   let body = ''
   switch (view) {
     case 'home':
-      body = home()
+      body = home(book)
+      break
+    case 'atlas':
+      body = atlas(world, looks, active, chapterId, book)
+      break
+    case 'quest':
+      body = status(quest!, world, look)
+      break
+    case 'ending':
+      body = ending(quest!, book, world, look)
       break
     case 'closet':
-      body = closet(world, draft, slot, best > 0, edits, editing)
+      body = closet(world, draft, slot, unlocked, edits, editing)
       break
     case 'story':
       body = story(world, index, helper, party)
@@ -200,7 +283,7 @@ function paint() {
       body = results(index, score, total, party, best)
       break
   }
-  ui.innerHTML = tools(muted, view === 'play') + body
+  ui.innerHTML = tools(muted, playing()) + body
   stamp = ''
   if (round) hudUpdate(world, round, party)
 }
@@ -209,6 +292,9 @@ function show(next: View) {
   if (next !== 'play') round = undefined
   msg.className = ''
   view = next
+  document.body.dataset.view = view
+  if (next !== 'quest' && next !== 'ending') quest = undefined
+  if (['home', 'closet', 'atlas', 'quest', 'ending'].includes(next)) selectStage(chapterId)
   world.change(next, round)
   if (next === 'home') world.pair(looks[(active + 1) % looks.length])
   world.restoreBows(next === 'story' ? index : next === 'result' ? index + 1 : 3)
@@ -251,11 +337,66 @@ function action(act: string) {
   const [key, value] = act.split(':')
   const i = Number(value)
   switch (key) {
+    case 'realm':
+      chapterId = i
+      save()
+    // Fall through to refresh the live landscape preview.
+    case 'atlas':
+      close()
+      show('atlas')
+      break
+    case 'gifts':
+      open('gifts')
+      break
+    case 'god':
+      blessing = i
+      open('gifts')
+      break
+    case 'kin':
+      kin = value as Helper
+      open('gifts')
+      break
+    case 'depart':
+      close()
+      save()
+      quest = new Quest(chapterId, active, blessing, kin, book, questCue, save)
+      accumulator = 0
+
+      show('quest')
+      audio.play('go')
+      break
+    case 'call':
+      quest?.summon()
+      break
+    case 'guide':
+      if (quest) {
+        quest.go(quest.goal, !!quest.enemies.length)
+        stage!.angle = 0
+      }
+      break
+    case 'center':
+      if (stage) stage.angle = stage.zoom = 0
+      break
+    case 'fire':
+      quest?.fire()
+      break
+    case 'magic':
+      quest?.spell()
+      break
+    case 'rise':
+      quest?.spell(true)
+      break
+    case 'leap':
+      quest?.jump()
+      break
+    case 'bell':
+      quest?.ring(i)
+      break
     case 'sound':
       muted = !muted
       audio.mute(muted)
       save()
-      document.querySelector('.tools')!.outerHTML = tools(muted, view === 'play')
+      document.querySelector('.tools')!.outerHTML = tools(muted, playing())
       break
     case 'expand':
       void (
@@ -288,9 +429,12 @@ function action(act: string) {
         active = i
         look = looks[i]
         world.setLook(look)
-        world.pair(looks[(i + 1) % looks.length])
         save()
-        open('choose')
+        if (view === 'atlas') paint()
+        else {
+          world.pair(looks[(i + 1) % looks.length])
+          open('choose')
+        }
       }
       break
     case 'original':
@@ -304,6 +448,10 @@ function action(act: string) {
       editing = active
       draft = edits[editing]
       slot = 'hat'
+      if (view === 'ending' && quest) {
+        draft.hat = quest.realm.hat
+        world.setLook(draft)
+      }
       show('closet')
       break
     case 'tab':
@@ -323,7 +471,7 @@ function action(act: string) {
     case 'shuffle':
       slots.forEach((s) => {
         const pick = Math.floor(Math.random() * wardrobe[s].length)
-        draft[s] = s === 'hat' && pick === course.rewardHat && !best ? 0 : pick
+        draft[s] = s === 'hat' && !unlocked(pick) ? 0 : pick
       })
       world.setLook(draft)
       world.yaw = 0
@@ -395,7 +543,8 @@ function action(act: string) {
       round?.jump()
       break
   }
-  if (key !== 'sound' && !round) audio.play(['wear', 'shuffle', 'save'].includes(key) ? 'dress' : 'tap')
+  if (key !== 'sound' && !round && !quest)
+    audio.play(['wear', 'shuffle', 'save'].includes(key) ? 'dress' : 'tap')
 }
 
 document.addEventListener('click', (e) => {
@@ -405,9 +554,16 @@ document.addEventListener('click', (e) => {
 })
 document.addEventListener('pointerdown', () => audio.unlock(), { passive: true })
 let touchX: number | undefined
+canvas.oncontextmenu = (e) => e.preventDefault()
+canvas.onwheel = (e) => {
+  if (view !== 'quest' || overlay || !stage) return
+  e.preventDefault()
+  stage.zoom = Math.max(-1.4, Math.min(3, stage.zoom + 0.004 * e.deltaY))
+}
 canvas.onpointerdown = (e) => {
   if (overlay) return
-  if (view === 'closet') {
+  if (view === 'quest' && quest && e.button === 0) stage!.point(quest, e.clientX, e.clientY)
+  if (view === 'closet' || (view === 'quest' && e.button === 2)) {
     touchX = e.clientX
     canvas.setPointerCapture(e.pointerId)
   }
@@ -417,21 +573,38 @@ canvas.onpointerup = canvas.onpointercancel = () => (touchX = undefined)
 canvas.onpointermove = (e) => {
   if (overlay) return
   if (round) world.point(e.clientX, e.clientY, true)
-  if (view === 'closet' && touchX !== undefined) {
-    world.yaw += (e.clientX - touchX) * 0.015
+  if (touchX !== undefined) {
+    if (view === 'closet') world.yaw += (e.clientX - touchX) * 0.015
+    if (view === 'quest') stage!.angle -= (e.clientX - touchX) * 0.008
     touchX = e.clientX
   }
+}
+function back() {
+  if (overlay) close()
+  else if (round || view === 'quest') open('pause')
+  else if (view !== 'home' && !party.room) toHome()
 }
 window.addEventListener('keydown', (e) => {
   audio.unlock()
   if (e.code === 'Escape' && !e.repeat) {
-    if (overlay) close()
-    else if (round) open('pause')
-    else if (view !== 'home' && !party.room) toHome()
+    back()
     return
   }
   if (overlay) {
     if (e.key === 'Enter' && e.target instanceof HTMLInputElement) action('join')
+    return
+  }
+  if (view === 'quest' && quest) {
+    if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
+    if (e.repeat) return
+    down.add(e.code)
+    if (e.code === 'Space') quest.jump()
+    if (e.code === 'KeyJ') quest.fire()
+    if (e.code === 'KeyE') quest.spell()
+    if (e.code === 'KeyR') quest.spell(true)
+    if (e.code === 'KeyF') quest.summon()
+    if (e.code === 'KeyC') action('center')
+    if (/^Digit[1-3]$/.test(e.code)) quest.ring(Number(e.key))
     return
   }
   if (!round) return
@@ -445,7 +618,7 @@ window.addEventListener('keydown', (e) => {
 window.onkeyup = (e) => down.delete(e.code)
 window.onblur = () => down.clear()
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && round && !party.room) open('pause')
+  if (document.hidden && playing() && !party.room) open('pause')
   previous = performance.now()
 })
 window.onresize = () => {
@@ -456,9 +629,26 @@ const axis = (a: string, b: string) => Number(down.has('Arrow' + a) || down.has(
 function frame(ts: number) {
   const dt = Math.min(0.1, Math.max(0, (ts - previous) / 1000))
   previous = ts
+  pad.read(view === 'quest' && !overlay, !party.room && view !== 'play', action, back)
   if (!overlay || party.room) {
     elapsed += dt
-    if (round) {
+    if (view === 'quest' && quest && stage) {
+      accumulator += dt
+      const x = axis('Right', 'D') - axis('Left', 'A') || pad.x,
+        z = axis('Down', 'S') - axis('Up', 'W') || pad.z
+      stage.angle -= pad.turn * dt * 2.7
+      const c = Math.cos(stage.angle),
+        s = Math.sin(stage.angle)
+      while (accumulator >= STEP) {
+        quest.step(x * c + z * s, z * c - x * s, down.has('KeyJ') || pad.firing)
+        accumulator -= STEP
+      }
+      if (quest.finished) {
+        show('ending')
+        audio.play('win')
+        burst(innerWidth * 0.7, innerHeight * 0.38, 60)
+      }
+    } else if (round) {
       accumulator += dt
       const dx = axis('Right', 'D') - axis('Left', 'A'),
         dz = axis('Down', 'S') - axis('Up', 'W')
@@ -481,7 +671,7 @@ function frame(ts: number) {
     }
   }
   if (!document.hidden) {
-    world.render(elapsed)
+    draw()
     if (dt > 0 && !overlay) {
       drawSum += dt
       if (++drawFrames === 90) {
@@ -500,7 +690,13 @@ canvas.addEventListener('webglcontextlost', (e) => {
   toast('Restoring the island…')
 })
 canvas.addEventListener('webglcontextrestored', () => world.resize())
+function draw() {
+  if (stage && ['home', 'closet', 'atlas', 'quest', 'ending'].includes(view)) {
+    stage.render(world, elapsed, view === 'quest' ? quest : undefined)
+    if (view === 'quest' && quest) update(quest, stage)
+  } else world.render(elapsed)
+}
 show('home')
-world.render(0)
+draw()
 boot.remove()
 requestAnimationFrame(frame)

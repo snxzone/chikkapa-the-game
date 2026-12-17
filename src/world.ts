@@ -5,7 +5,8 @@ import { createIsland } from './island.ts'
 import { clamp, Round, stars, flowers, type Move } from './carnival.ts'
 import { streamer, flowerPad, makeKite, makeStar, hoop, shadow, skyProps } from './props.ts'
 
-export type View = 'home' | 'closet' | 'story' | 'play' | 'result' | 'lobby'
+export type View =
+  'home' | 'closet' | 'story' | 'play' | 'result' | 'lobby' | 'atlas' | 'quest' | 'ending'
 type Doll = ReturnType<typeof createAvatar>
 const vector = new T.Vector3()
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -229,6 +230,8 @@ export class World {
     }
   }
   change(view: View, round?: Round) {
+    if (this.hero.root.parent !== this.scene) this.scene.add(this.hero.root)
+    this.hero.root.scale.setScalar(1)
     this.view = view
     this.round = round
     this.companion?.dispose()

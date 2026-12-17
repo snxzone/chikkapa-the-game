@@ -1,39 +1,68 @@
 # Chikkapa · Game design
 
-**Local family playtest · v0.1.0 · 15 December 2026**
+**The Sky Thread · 0.2.0 · local family playtest · 17 December 2026**
 
 ## The promise
 
-A child can spend five minutes choosing an outfit, rescue a flying friend with a cousin, and come home wearing a piece of the story. A six-year-old who can point and click can finish the same adventure as an adult who wants a perfect score.
+A child can spend five minutes dressing up, ask for help from someone familiar, and come home wearing a piece of their own story. Choose **Start adventure** for a solo journey or **Kite Carnival** for short games with family. Both use the same children, outfits and flying kite. Adults can read the short story beats aloud. During play a glowing trail, a directional arrow and visible targets show the next step.
 
-Chikkapa is a small, talkative kite that brings news between islands. Its tail carries three bows. A gust snatches them before the annual carnival, and Chikkapa needs help getting home. The child becomes the main character. The family can visit briefly through magic. The flying kite, the child's outfit and the same familiar helpers should follow them between future maps.
+## The Sky Thread
 
-## The first five minutes
+Nani tied a golden thread to the child's cradle. When the thread tugs back, a little kite leads the child to three frightened creatures. The last one asks a question about growing up. The [story notebook](STORY.md) holds the arc and a template for the next chapter.
 
-| Beat | What the child sees and does | Why it matters |
+| World | Age | Route | Last shadow | Keepsake |
+| --- | --- | --- | --- | --- |
+| Marigold Vale | 6 | Light two diyas on a flower path. Learn to use the wind pad. | The Dust Cub makes an expanding pounce at your old position. | Sun plume |
+| Lotus Crossing | 8 | Take a wind ring, ring the ferry bells, then take a second leap. | The Rain Keeper sends a wave from its own position. | Lotus crest |
+| Moonpeak | 10 | Find the cradle song, glide uphill and play the longer phrase. | The Long Night surrounds a calm centre with a damaging ring. | Moon wings |
+
+Each chapter is a compact route with four stops, optional side trips and a final encounter. All are open from the start so siblings can choose a favourite. The journey suggests the next unfinished world. The child grows slightly with story age. Playtime is intentionally short, with room to explore, dress up and try a different power. An open-ended world, an inventory economy and long quests would be separate expansions.
+
+### The first minute
+
+1. Let the child pick their look, a world, a blessing and one helper. Offer Nani if they want a demonstration.
+2. The first scene waits for input. Tap a shadow to run into range and keep firing. A new destination or steering takes control immediately. A free Spark always works in range, even with empty mana.
+3. Read the red area. Move outside, jump near the end of the warning or use protection. A circle that reaches its edge can hurt the child once. Friendly hits create a burst of light and a chime.
+4. After the last shadow, follow the gold lights to the ritual. Touch a diya or heart, ride a blue wind pad through its ring, or play the numbered bells. Help is available from the directional button for every step. Bells keep each successful note.
+5. Listen for the chime. Each stop fully restores health and mana and saves the next stop. A completed journey unlocks its hat for either hero. **Try it on** opens a draft. Save keeps the change. Cancel leaves the previous outfit intact.
+
+### Powers and forgiveness
+
+| Input | Cost | Effect |
 | --- | --- | --- |
-| Arrival | Tara and Tej wave beside Chikkapa. Two big choices, Play and Wardrobe. | The character is an invitation to play. |
-| Dress up | Try a frog hood, braids, a kurta and rocket shoes. Spin the model. Change a single choice or roll the dice. Save. | Creative play has no time limit or cost. |
-| A gust | Chikkapa asks for help. Three empty bow symbols show the length of the journey. Pick the face of a helper. | The child knows the goal before the first move. |
-| Sunshine | Collect eight stars in a mango grove. Two float above red rings. Click to leap or jump manually. | Move, jump and find a route. The first bow returns. |
-| Melody | Repeat a song on four numbered flower pads. The phrases grow from two beats to four. | Match symbols, listen and remember. The second bow returns. |
-| Breeze | Fly through seven golden hoops above the floating islands. The hoops keep coming after a miss. | Use a new power and practise precision. The last bow returns. |
-| Homecoming | The kite is whole, the hero dances, and the Sky bow appears in Hats. Cousins see their totals. | Everybody gets the same keepsake. Replay to improve, dress up or help someone else. |
+| Spark · J | Free | Home in within 12 m every 0.43 seconds. Each hit deals 8 plus level and restores 6 mana. Clearing a shadow restores 5 health and 9 mana. |
+| Tara · E | 30 mana | Lotus bloom restores 24 health and deals 17 to shadows within 11 m. |
+| Tej · E | 30 mana | Thunderclap deals 26 within 11 m and stuns the encounter for 1.65 seconds. |
+| Hanuman · R | 90 mana | Wind flight lifts the hero, shields them and casts automatically every 0.23 seconds within range. |
+| Shiva · R | 90 mana | Moonlight restores health, shields the hero and holds shadows and attack timers still. |
+| Family · F | Free | Nani walks, casts and solves when the child lets go. Papa shields. Mama restores both bars. Lasts up to nine seconds, with another call available after thirteen. |
 
-The target is a 2–5 minute first journey plus as much wardrobe time as the child wants. A practiced player can finish faster. The opening and closing beats use illustrated 3D poses and short text. The first playtest needs an adult for reading. Music, progress symbols, numbers and visible targets carry the instructions during play.
+Both blessings deal 36 within 16 m and last six seconds. The normal hero skill has a 2.4 second cooldown. The three blue segments hold 30 mana each and recharge at 4.5 per second. Health starts at 100. Completing a distinct world adds one level and ten health on the next outing. Each of the nine unique peacock feathers adds three permanent health and refills both bars. Defeating the same creature repeatedly cannot increase level. No random draws, consumable purchases or paid power.
+
+Ordinary shadows deal 12 damage. Bosses deal 22. A hit starts 1.25 seconds of protection. Attacks have a 1.25 second warning and land only below 0.65 m. A child at zero health returns after 1.6 seconds with full bars and six seconds of protection. The checkpoint, puzzle progress, collected feathers and any damage dealt to the shadows survive this rescue. Leaving a chapter saves completed stops and feathers. On a later visit the current encounter starts fresh.
+
+### Movement and rendering
+
+- The simulation uses a 1/60 s fixed step. The client caps a long frame at 100 ms. A hidden solo tab pauses. Movement is camera-relative with normalized diagonal speed, a 6.8 m/s run, a 10 m/s flight and 31% velocity correction each tick. The player stays 0.45 m inside the route edge.
+- A regular jump starts at 8.5 m/s against 22 m/s² gravity with a 160 ms input buffer. Wind pads launch at 10.3 m/s and steer to the ring. Flight converges toward a 2.15 m hover. Terrain sampling, feet, props and warning rings share the same height function. The route boundary keeps children on the islands. Ornamental scenery is decorative.
+- The camera eases higher during a fight. Right-drag or a right stick turns it, the wheel adjusts distance, and C or the right stick button restores it. Selecting the gold arrow returns to a forward view. Spark targets an explicitly selected shadow or the nearest one.
+- Each world uses seeded batches, vertex tint, a sky shader, distance fog, one shadow map and a single buffer of drifting particles. World switches release the previous landscape. The game reuses the renderer and the selected hero. Cooldowns and the damage simulation are independent of display resolution.
+- The game uses one AVIF illustration for the two blessing portraits. Wings, attacks and casting effects are 3D. A rangoli is drawn once on a local canvas for the spell circle. See the [art record](ART.md).
 
 ## The two heroes
 
-Tara and Tej are fictional names for the two children on the supplied turnaround sheets. Each is an animated 3D model built in code. They have no game-stat differences. Choosing a character picks a separate saved wardrobe. The original outfits are always available through **Original**.
+Tara and Tej are fictional names for the two children on the supplied turnaround sheets. Each is an animated 3D model built in code. They share base movement and health. Each has a distinct spell in The Sky Thread. Choosing a character picks a separate saved wardrobe. The original outfits are always available through **Original**.
 
 | Hero | Starting silhouette | Details to preserve |
 | --- | --- | --- |
 | Tara | Centre part, two high ponytails, pink collared polo, pleated grey skirt | Hair ties, sleeve stripes, bracelet, grey socks and white strapped trainers |
 | Tej | Swept short hair, blue sports vest and charcoal shorts | White side stripe, double-striped socks, blue trainers and white laces |
 
-The supplied illustrations set the silhouettes and clothing palette. The game simplifies materials, hair, anatomy and expressions to fit the offline file. Optional props on the model sheets are not part of the starting outfits. The wardrobe has six skin choices, nine hair choices, eight starting hats, eight outfits, six glove settings and eight shoe options. The ninth hat is the earned bow. These are combinable settings. A hat may cover some hair. Each child retains their face and proportions across wardrobe changes. The helpers have a rounder collectible-toy silhouette. The collision rules stay the same.
+The supplied illustrations set the silhouettes and clothing palette. The game simplifies materials, hair, anatomy and expressions to fit the offline file. Optional props on the model sheets are not part of the starting outfits. The wardrobe has six skin choices, nine hair choices, eight starting hats, eight outfits, six glove settings and eight shoe options. Four more hats come from completing the Carnival and the three adventure worlds. These are combinable settings. A hat may cover some hair. Each child retains their face and proportions across wardrobe changes. The helpers have a rounder collectible-toy silhouette. The collision rules stay the same.
 
-## The first map
+## Kite Carnival
+
+A gust snatches the three bows on Chikkapa’s tail before the annual carnival. A child can recover them in a short solo story or compete with local room players. Three challenges restore one bow each. The final chapter awards a wearable Sky bow.
 
 The arena is a flat, circular floating island with a winding path, pinwheels, flowers, bunting and trees. The opening camera is close and face-on. The play camera looks down at the whole arena with no panning or right-stick camera control. Flight switches to a side view. The path is a visual landmark and the broad centre is safe to cross. Scenery beyond the playable rim has no collision. There are no falls, damage, lives, mandatory countdowns or game-over screens.
 
@@ -49,7 +78,7 @@ A pink, turquoise, orange and purple flower each have a unique number and pitch.
 
 A gift of flight inspired by Hanuman lifts the child into a side-scrolling course. The hero flies at a fixed horizontal position. A golden hoop's centre must pass within 1.23 m vertically. A crossing within 0.42 m earns the full precision score. Further crossings still count. Altitudes repeat, so no miss makes the goal unreachable. A trail shows changes in altitude. A child can steer with a pointer, finger or the up and down keys.
 
-## Family and powers
+### Carnival helpers
 
 Pick one helper again before every chapter. Press F or the purple button to summon. The helper appears beside the hero for seven seconds, then rests for five. Reuse is unlimited. Helpers have no cost, random draw, rarity or ranking.
 
@@ -59,18 +88,18 @@ Pick one helper again before every chapter. Press F or the purple button to summ
 | Mama | Shiva-inspired stillness reduces scoring time and hoop travel to 48% of the normal rate. Controls keep responding at full speed. | A player wants more time to steer. |
 | Nani | Guides the child toward remaining stars, the next note or the incoming hoop when the child releases the controls. | A player is frustrated or wants to watch a demonstration. |
 
-The powers borrow flight and stillness as ideas. There are no deity avatars, collectible deities or religious items for purchase. Check the wording with the family before expanding this theme. Papa, Mama and Nani are stylized fictional presets. For future personalization, agree on each person's preferred name, consent and visual traits first. A description is enough to start. Keep photo references outside the project and separate private likenesses from any distribution intended for the public.
+Flight and stillness are the two motifs shared with the adventure. Papa, Mama and Nani are stylized fictional presets. For future personalization, agree on each person's preferred name, consent and visual traits first. A description is enough to start. Keep photo references outside the project and separate private likenesses from any distribution intended for the public.
 
-## Movement and game feel
+### Carnival movement
 
 - Simulation runs in 1/60 s steps. A 100 ms ceiling bounds recovery after a long stall. Visual animation follows the render clock. A hidden solo tab pauses play.
 - One world unit is one game metre. Positive Y is up. Movement in X and Z is normalized to 6.35 m/s. Each step closes 32% of the gap to target velocity. Destination steering eases out over the last 0.625 m. Keyboard input takes control immediately.
 - The centre of the player stays within an 8.45 m radius on a 10 m island. At the rim the simulation removes outward velocity while keeping tangential velocity, allowing the child to slide along the edge.
 - A grounded jump begins at 8.4 m/s with gravity of 22 m/s². The ideal arc is about 1.6 m high and lasts about 0.76 s. Discrete integration lands a little earlier. A 160 ms buffer accepts a slightly early second jump. There is no mid-air jump stacking.
 - Flight steers using a damped spring. Acceleration equals 75 times height error minus 15 times vertical velocity. Vertical speed is limited to 7 m/s and altitude stays within ±3.2 m. The first hoop is 10 m away and subsequent hoops are 8.5 m apart at 3.6 m/s, about 2.36 s between decisions.
-- Bright colors, silhouettes and numbers give redundant cues. Reduced motion limits decorative motion and confetti. Fullscreen and mute are optional. Controller input, spoken narration and screen-reader navigation of the 3D arena are future work.
+- Bright colors, silhouettes and numbers give redundant cues. Reduced motion limits decorative motion and confetti. Fullscreen and mute are optional. Controller input for the Carnival, spoken narration and screen-reader navigation of the 3D arena are future work.
 
-## Playing together
+### Playing Carnival together
 
 The intended long-term experience is two to four cousins racing from different homes. In this release the server runs only on the developer's machine. Family members see each other as smaller translucent avatars, with a live progress board. Input is simulated immediately. Each player owns their own collectibles and collision checks. Nobody blocks anyone else or takes the last star.
 
@@ -89,9 +118,9 @@ Have an adult read the opening once, then give the child the mouse. Watch the pl
 | Question | Good sign | Change if it fails |
 | --- | --- | --- |
 | Can they dress themselves? | They change two items, spin and save without prompting. | Make the tabs or preview larger. |
-| Is the first click obvious? | A star disappears in the first 15 seconds of the course. | Animate a short path toward the nearest one. |
+| Is the first click obvious? | The child casts a spark or reaches the first Carnival star within 15 seconds. | Animate a short path toward the nearest one. |
 | Can they recover from a miss? | They try again or call a helper within 20 seconds. | Show the helper portrait on the call button and demonstrate it. |
-| Does the story land? | They know which bow is missing and try on the reward. | Add locally recorded narration with permission. |
+| Does the story land? | They can describe the creature they helped or the bow they found, then try on the reward. | Add locally recorded narration with permission. |
 | Is the race kind? | The first finisher cheers on the last. Both ask for another turn. | Add an optional team goal and remove ranking for that mode. |
 
 ## Expansion plan
@@ -100,16 +129,24 @@ Keep the original island permanently free. First validate the wardrobe and the f
 
 | Map concept | Story and signature play | New implementation work |
 | --- | --- | --- |
-| Monsoon Garden | Return a cloud to a thirsty garden. Bounce on giant leaves, route water through turning tiles, glide to the rainbow. | Platform contacts, simple tile connections, a raincoat and a new map selector. |
+| Monsoon Garden | Return a cloud to a thirsty garden. Bounce on giant leaves, route water through turning tiles, glide to the rainbow. | Platform contacts, simple tile connections, a raincoat and a map card. |
 | Moonlit Mela | Relight the lantern parade. Match shadows, balance a tray, carry light over bridges together. | Low-light readability, shared objects, a two-player cooperative goal and solo assist. |
 | Grandmother’s Courtyard | Restore a festival rangoli. Find petals, mirror a pattern, dance to a drum sequence. | Symmetry puzzle, rhythmic input tolerance, family-specific decoration presets. |
 
-A possible later experiment is **₹99 per optional map**, purchased by an adult for the household. Test letting the host invite cousins into a paid map for that session without asking each family to buy it. Validate repeat interest and support costs first. An actual store would require separate work on guardian consent, privacy review, pricing, refunds, purchase restoration and verified entitlements. There is no billing, advertising, telemetry, public hosting or account code in v0.1.0.
+A possible later experiment is **₹99 per optional map**, purchased by an adult for the household. Test letting the host invite cousins into a paid map for that session without asking each family to buy it. Validate repeat interest and support costs first. An actual store would require separate work on guardian consent, privacy review, pricing, refunds, purchase restoration and verified entitlements. There is no billing, advertising, telemetry, public hosting or account code in this playtest.
+
+## Path to an indie Steam playtest
+
+1. Watch children play without prompting. Check whether they can read the red warning, call Nani, understand mana and equip the reward. Keep the controls and story grounded in those observations. Try short narrated introductions and clearer visual cues for children who are learning to read.
+2. Prototype a Windows desktop package that starts offline. Put the save in a stable per-user location, test upgrades and recovery, and measure cold starts, memory, low-end integrated graphics and sustained frame times during repeated world changes.
+3. Verify physical controllers and keyboard-only navigation in every menu, the wardrobe and both game modes. Exercise reconnect, glyphs, focus, pause, remapping, audio settings, accessibility and text scaling. The current virtual pad test covers part of the adventure.
+4. Confirm rights for derived designs, generated content, music and fonts. Document the [pre-generated content](ART.md) in the [Steamworks Content Survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey). Keep deity art and storytelling open to family and cultural review.
+5. Prepare real gameplay screenshots, a trailer and supported platform details. Compare every claim against the packaged build using the [Steamworks review process](https://partner.steamgames.com/doc/store/review_process). A store submission, remote multiplayer and paid content each need a separate decision.
 
 ## Engineering references
 
 The [Afterlight development account](https://developers.openai.com/blog/building-afterlight-with-astra) informed the split between static scenery and live effects, visual checks in Playwright and local sound synthesis. The island uses batched geometry, baked vertex tint and dynamic shadows. It has no path tracer or external texture downloads.
 
-[Galiano’s tool list](https://x.com/Gal1an0/status/2132191656073974269) was read via a [public mirror](https://api.fxtwitter.com/Gal1an0/status/2132191656073974269). For this small arena, direct Three.js and a fixed-step controller keep dependencies small. If later maps need authored meshes, pilot Blender and glTF Transform offline. Consider Rapier for stacked or jointed rigid bodies and a BVH for complex mesh hits only after profiling. The post's revenue and frame-rate statements are not forecasts.
+[Galiano’s tool list](https://x.com/Gal1an0/status/2132191656073974269) was read via a [public mirror](https://api.fxtwitter.com/Gal1an0/status/2132191656073974269). For these compact worlds, direct Three.js and a fixed-step controller keep dependencies small. If later maps need authored meshes, benchmark Blender exports with [glTF Transform](https://github.com/donmccurdy/glTF-Transform) and [meshoptimizer](https://github.com/zeux/meshoptimizer) offline. The current world meshes are generated in code, so no mesh decoder is bundled. Consider Rapier for stacked or jointed rigid bodies and a BVH for complex mesh hits only after profiling. The post's revenue and frame-rate statements are not forecasts.
 
 The room design uses [Cloudflare's WebSocket hibernation pattern](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) for ephemeral seats. Developer testing uses [local Wrangler](https://developers.cloudflare.com/workers/wrangler/commands/workers/).

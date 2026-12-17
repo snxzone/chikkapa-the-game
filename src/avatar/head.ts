@@ -285,6 +285,34 @@ function animal(p: Part, look: Look) {
 function hatStyle(p: Part, look: Look) {
   const hat = swatch(look, 'hat')
   switch (look.hat) {
+    case 9:
+    case 10:
+    case 11: {
+      for (let i = 0; i < 29; i++) {
+        const a = (i * tau) / 29
+        p.bead(Math.cos(a) * 0.624, 2.028, Math.sin(a) * 0.596, 0.052, gold)
+      }
+      const plumes = look.hat === 9 ? 5 : look.hat === 10 ? 7 : 4
+      for (const s of sides) {
+        for (let i = 0; i < plumes; i++) {
+          const f = i / (plumes - 1)
+          const wings = look.hat === 11
+          p.ellipsoid(
+            [
+              s * (wings ? 0.54 + f * 0.15 : f * 0.38),
+              2.11 + (1 - f) * 0.18,
+              wings ? 0.26 : 0.505 - f * 0.12,
+            ],
+            [0.074, wings ? 0.34 - 0.18 * f : 0.25 - 0.1 * f, 0.062],
+            i % 2 ? cream : hat,
+            -s * (wings ? 0.55 + f * 1.02 : f * 1.13),
+          )
+        }
+      }
+      p.star(0, 2.045, 0.616, 0.16, gold)
+      p.bead(0, 2.06, 0.662, 0.077, hat)
+      break
+    }
     case 2:
       p.lathe(
         [
